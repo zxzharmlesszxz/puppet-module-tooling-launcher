@@ -389,7 +389,7 @@ Validation виконує validate, lint і rubocop; unit та release checks з
 Не переміщуйте старі теги й не вибирайте неопублікований шаблон.
 
 Поточний Go module/import path має суфікс /v3; executable, назва репозиторію, release URL і
-шлях config.json лишаються чинними. Go toolchain — 1.27.3, runtime — закріплений
+шлях config.json лишаються чинними. Go toolchain — 1.27.4, runtime — закріплений
 VoxBox з OpenVox 8. Це не перехід на OpenVox 9 і не автоматичне оновлення jig.
 Повна [таблиця заміни команд](manual.md#upgrading-to-20).
 

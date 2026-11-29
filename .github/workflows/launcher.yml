@@ -6,6 +6,8 @@ name: Launcher
 permissions:
   contents: read
   actions: read
+env:
+  GO_IMAGE: golang:1.27.4
 jobs:
   build:
     runs-on: ubuntu-latest

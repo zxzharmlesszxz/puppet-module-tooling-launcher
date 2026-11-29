@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Update the minimum Go version, checks/build images and GitHub Actions toolchain to Go 1.27.4.
+
 ## Release 3.2.0
 
 - Preview and remove the merged launcher release branch after stable GitHub publication, preserving the release tag.

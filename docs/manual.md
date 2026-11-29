@@ -583,7 +583,7 @@ when upgrading. Template contracts and coverage policy remain team-owned.
 
 The Go module is github.com/zxzharmlesszxz/puppet-module-tooling-launcher/v3.
 The executable remains pmtool, and release downloads use the existing repository
-URL without a Go-major path suffix. Build tools/source installs use Go 1.27.3 and the
+URL without a Go-major path suffix. Build tools/source installs use Go 1.27.4 and the
 /v3 Go package path for the current major release. The runtime remains the pinned OpenVox 8 VoxBox image; this
 major version does not adopt OpenVox 9 or automatically update bundled jig.
 
