@@ -88,3 +88,32 @@ func TestTerminalWidthRemainsLauncherOwned(t *testing.T) {
 		t.Fatal("documentation unexpectedly required a worker")
 	}
 }
+
+func TestInteractiveProgressPolicy(t *testing.T) {
+	for _, scenario := range []struct {
+		name, key, value string
+		tty, expected    bool
+	}{
+		{"terminal", "TERM", "xterm", true, true},
+		{"pipe", "TERM", "xterm", false, false},
+		{"dumb", "TERM", "dumb", true, false},
+		{"ci", "CI", "true", true, false},
+		{"gitlab", "GITLAB_CI", "true", true, false},
+		{"github", "GITHUB_ACTIONS", "true", true, false},
+		{"no-color", "NO_COLOR", "1", true, true},
+	} {
+		t.Run(scenario.name, func(t *testing.T) {
+			a, _, _ := testApp(t)
+			a.tty = scenario.tty
+			a.getenv = func(key string) string {
+				if key == scenario.key {
+					return scenario.value
+				}
+				return ""
+			}
+			if a.interactiveProgress() != scenario.expected {
+				t.Fatal("incorrect interactive progress policy")
+			}
+		})
+	}
+}

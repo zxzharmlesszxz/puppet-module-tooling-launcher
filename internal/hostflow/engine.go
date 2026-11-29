@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -34,6 +35,11 @@ type Engine struct {
 	Sleep                 func(context.Context, time.Duration) error
 	Getenv                func(string) string
 	Color                 string
+	Interactive           bool
+	Columns               int
+	Rows                  int
+	outputMu              sync.Mutex
+	wait                  waitDisplay
 	outputErr             error
 	Recovery, RecoveryRef string
 }
@@ -451,6 +457,14 @@ func (e *Engine) prepare(o Options, bootstrap bool) error {
 }
 
 func (e *Engine) print(format string, args ...any) {
+	e.outputMu.Lock()
+	defer e.outputMu.Unlock()
+	e.clearWaitDisplay()
+	e.write(format, args...)
+}
+
+// write and clearWaitDisplay are called with outputMu held.
+func (e *Engine) write(format string, args ...any) {
 	if e.outputErr == nil {
 		_, e.outputErr = fmt.Fprintf(e.Out, format, args...)
 	}

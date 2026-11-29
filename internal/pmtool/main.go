@@ -170,6 +170,7 @@ type app struct {
 	tty               bool
 	color             string
 	columns           int
+	rows              int
 	templateOperation func(operationOptions, string, bool) error
 }
 
@@ -408,7 +409,7 @@ func mount(source, destination string, readOnly bool) string {
 }
 
 func entry(args []string) (code int) {
-	application := app{driver: realDriver{}, getenv: os.Getenv, stdout: os.Stdout, stderr: os.Stderr, tty: isTerminal(os.Stdout), columns: terminalColumns(os.Stdout)}
+	application := app{driver: realDriver{}, getenv: os.Getenv, stdout: os.Stdout, stderr: os.Stderr, tty: isTerminal(os.Stdout), columns: terminalColumns(os.Stdout), rows: terminalRows(os.Stdout)}
 	defer func() {
 		if caught := recover(); caught != nil {
 			if expected, ok := asFailure(caught); ok {

@@ -46,6 +46,19 @@ release-prepare → sync → edit → check → release-submit → mr → check 
   local/remote/tracking refs. It recomputes the plan before deletion, uses an exact
   remote lease, and preserves all tags and unrelated branches.
 
+## Wait output
+
+The wait renderer shares a locked output writer with workflow messages. A display
+ticker animates terminal status or emits log heartbeats during each existing
+polling delay; it never queries hosting APIs. Its child context stops the ticker
+and cancels the delay if output fails. Each pause joins its renderer before the
+workflow resumes. The terminal pipeline view redraws a bounded block with stable
+job-ID ordering, erases stale rows when the block shrinks, and preserves one final
+panel on return. Ordinary diagnostics clear the live display before printing.
+A terminal-screen regression checks the resulting visible rows after cursor
+operations, including job additions/removals. Non-TTY snapshots are compared by
+job ID/name so reordering does not replay unchanged rows.
+
 ## Credentials and transport
 
 API endpoints must belong to the origin host. Tokens stay in environment variables;

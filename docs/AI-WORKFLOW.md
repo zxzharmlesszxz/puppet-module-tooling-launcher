@@ -114,6 +114,12 @@ release-prepare → sync → edit → check → release-submit → mr → check 
   and API errors stop it. Never weaken these guards to finish a release.
 - If tag publication waiting fails, preserve the tag and inspect pipeline-jobs
   with its explicit ref and --watch 5. A tag push is not publication evidence.
+- Wait output updates one spinner/elapsed line on a TTY. CI, redirected output
+  and TERM=dumb log state changes and a 60-second heartbeat. pipeline-jobs --watch
+  keeps pipeline/job rows in place in a TTY and retains one final panel; CI logs
+  report state changes. Quiet logs between heartbeats are expected;
+  do not launch a second watcher or infer success from silence. Display ticks
+  do not relax polling, CI, approval or publication guards.
 - sync-noop, commit-noop, push-noop and release-tag-noop are optional diagnostics.
   Do not insert them into every normal step. Cleanup-noop remains a review before
   the separately authorized destructive cleanup of an explicit branch.

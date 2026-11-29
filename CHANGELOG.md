@@ -3,6 +3,9 @@
 ## Unreleased
 
 - Update the minimum Go version, checks/build images and GitHub Actions toolchain to Go 1.27.4.
+- Show CI, publication and approval waits on one updating terminal line with a spinner and elapsed time.
+- Report state changes and 60-second heartbeats in CI or redirected logs, including long polling delays.
+- Update terminal pipeline/job rows in place with stable ordering, bounded height and one final panel; retain state-change logs for CI and redirected output.
 
 ## Release 3.2.0
 
