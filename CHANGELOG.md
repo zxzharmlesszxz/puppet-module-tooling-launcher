@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## Release 3.3.0
 
 - Update the minimum Go version, checks/build images and GitHub Actions toolchain to Go 1.27.4.
 - Show CI, publication and approval waits on one updating terminal line with a spinner and elapsed time.
