@@ -10,6 +10,10 @@ Team templates supply module baselines, contracts and audit policy.
 
 ## Use
 
+CI and review waits show a spinner and elapsed time. Terminal pipeline watches
+update pipeline and job rows in place and retain one final panel.
+CI logs and redirected output report state changes and a heartbeat every minute.
+
 Install the binary for Linux/macOS, amd64/arm64, as `pmtool`. Docker CLI and a local
 Docker daemon are required for the default Docker validation executor; native CI
 uses preinstalled tools. Git/API and release operations run in

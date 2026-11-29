@@ -7,6 +7,7 @@ import (
 
 func (e *Engine) Run(o Options) (err error) {
 	defer func() {
+		e.finishWait()
 		if err == nil {
 			err = e.outputErr
 		}

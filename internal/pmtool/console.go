@@ -8,6 +8,11 @@ import (
 	"unicode/utf8"
 )
 
+func (a *app) interactiveProgress() bool {
+	return a.tty && a.getenv("TERM") != "dumb" &&
+		a.getenv("CI") == "" && a.getenv("GITLAB_CI") == "" && a.getenv("GITHUB_ACTIONS") == ""
+}
+
 func (a *app) colorEnabled() bool {
 	if a.getenv("NO_COLOR") != "" {
 		return false

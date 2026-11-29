@@ -168,6 +168,18 @@ pipeline-jobs приймає --ref або --branch, типово поточну 
 чи наявність forge-publish. Під час recovery окремо перевірте publishing job та Forge.
 Пуш тега ще не доводить публікацію; перевірте Forge й canary.
 
+Очікування CI, публікації та обов’язкового approval у терміналі показується одним
+оновлюваним рядком зі спінером і часом. Перенаправлений вивід, CI (задано
+`CI`, `GITLAB_CI` або `GITHUB_ACTIONS`) та `TERM=dumb` отримують текстові
+повідомлення при зміні стану й heartbeat кожні 60 секунд очікування, зокрема
+при довгому інтервалі опитування. У TTY `pipeline-jobs` закріплює рядок за
+pipeline та кожним джобом і замінює їхні стани на місці. Порядок джобів стабільний;
+після завершення лишається одна фінальна панель. Панель враховує висоту термінала,
+показує кількість додаткових джобів і скорочує довгі рядки. У CI та логах
+зберігаються початковий стан і подальші зміни. Діагностика виводиться окремо,
+зокрема при помилці чи Ctrl+C. `NO_COLOR` керує кольорами
+окремо від спінера. Частота API-запитів і перевірки CI/approval залишаються чинними.
+
 *-noop — опційні preview, а не обов'язкові додаткові кроки. Для bootstrap:
 policy-noop → review → policy → bootstrap-prepare --branch bootstrap/PURPOSE,
 за потреби module conversion, потім migrate → sync → edit → check → bootstrap-commit
@@ -389,7 +401,7 @@ Validation виконує validate, lint і rubocop; unit та release checks з
 Не переміщуйте старі теги й не вибирайте неопублікований шаблон.
 
 Поточний Go module/import path має суфікс /v3; executable, назва репозиторію, release URL і
-шлях config.json лишаються чинними. Go toolchain — 1.27.3, runtime — закріплений
+шлях config.json лишаються чинними. Go toolchain — 1.27.4, runtime — закріплений
 VoxBox з OpenVox 8. Це не перехід на OpenVox 9 і не автоматичне оновлення jig.
 Повна [таблиця заміни команд](manual.md#upgrading-to-20).
 

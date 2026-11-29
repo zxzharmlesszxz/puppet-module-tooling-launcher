@@ -437,6 +437,20 @@ publication guards or the presence of forge-publish. Verify the publishing job a
 Forge artifact separately during recovery. pipeline-logs is a separate read
 operation and can succeed for failed CI.
 
+Waiting for CI, publication or required review uses one updating spinner line
+with elapsed time in an interactive terminal. Redirected output, CI environments
+(`CI`, `GITLAB_CI` or `GITHUB_ACTIONS` set), and `TERM=dumb` use plain lines
+on state changes plus a heartbeat every 60 seconds while waiting. Long poll
+intervals still receive heartbeats. In a TTY, `pipeline-jobs` keeps one row per
+pipeline/job and updates those rows in place, retaining one final panel when the
+command exits. Job order stays stable across API reordering. The panel fits the
+terminal height and summarizes additional jobs; long rows are truncated. CI and
+redirected output retain the initial snapshot and subsequent state changes.
+Diagnostic output clears the live display first; completion, errors and Ctrl+C
+leave the terminal ready for the next message.
+`NO_COLOR` disables colors independently of the spinner. Display updates do not
+change API polling intervals or release/approval checks.
+
 ## Cleanup
 
 After verified publication and canary, from clean synchronized main:
@@ -583,7 +597,7 @@ when upgrading. Template contracts and coverage policy remain team-owned.
 
 The Go module is github.com/zxzharmlesszxz/puppet-module-tooling-launcher/v3.
 The executable remains pmtool, and release downloads use the existing repository
-URL without a Go-major path suffix. Build tools/source installs use Go 1.27.3 and the
+URL without a Go-major path suffix. Build tools/source installs use Go 1.27.4 and the
 /v3 Go package path for the current major release. The runtime remains the pinned OpenVox 8 VoxBox image; this
 major version does not adopt OpenVox 9 or automatically update bundled jig.
 

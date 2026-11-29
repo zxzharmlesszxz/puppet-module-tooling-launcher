@@ -14,10 +14,6 @@ func active(status string) bool {
 	}
 	return false
 }
-func (e *Engine) pause(message string, delay time.Duration) error {
-	e.print("[WAIT] %s; checking again in %s\n", message, delay)
-	return e.Sleep(e.Context, delay)
-}
 
 var errNoMatchingPipeline = errors.New("no matching pipeline")
 
@@ -314,17 +310,30 @@ func (e *Engine) pipelineJobs(o Options) error {
 		return err
 	}
 	id := p.ID
+	var previous Pipeline
+	seenJobs := make(map[string]Job)
 	for {
 		if p.ID != id || p.Ref != ref || sha != "" && p.SHA != sha {
 			return fmt.Errorf("pipeline identity changed")
 		}
-		e.row("pipeline %d %s %s", p.ID, p.Status, p.URL)
+		if !e.Interactive && p != previous {
+			e.row("pipeline %d %s %s", p.ID, p.Status, p.URL)
+			previous = p
+		}
 		jobs, err := e.API.Jobs(e.Context, p.ID)
 		if err != nil {
 			return err
 		}
-		for _, job := range jobs {
-			e.row("job %d %s %s %s", job.ID, job.Name, job.Status, job.URL)
+		if e.Interactive {
+			e.updatePipelinePanel(p, jobs)
+		} else {
+			for _, job := range jobs {
+				key := fmt.Sprintf("%d/%s", job.ID, job.Name)
+				if previous, found := seenJobs[key]; !found || previous != job {
+					e.row("job %d %s %s %s", job.ID, job.Name, job.Status, job.URL)
+					seenJobs[key] = job
+				}
+			}
 		}
 		if !active(p.Status) {
 			if p.Status != "success" {
@@ -335,7 +344,7 @@ func (e *Engine) pipelineJobs(o Options) error {
 		if o.Watch == 0 {
 			return nil
 		}
-		if err := e.pause("pipeline still running", o.Watch); err != nil {
+		if err := e.pause(fmt.Sprintf("pipeline %d %s", p.ID, p.Status), o.Watch); err != nil {
 			return err
 		}
 		p, err = e.API.Pipeline(e.Context, id)

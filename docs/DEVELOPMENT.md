@@ -466,7 +466,7 @@ argument parity, jig no-overwrite/preview plans and V3 bytes/auth/status handlin
 Team templates own fact-matrix completeness and spec/coverage gates; the neutral
 starter does not supply those checks.
 
-The launcher module, development/check image and source builds require Go 1.27.3.
+The launcher module, development/check image and source builds require Go 1.27.4.
 The go.mod directive matches GO_IMAGE; this is independent of the Ruby/OpenVox SDK.
 
 ## Version 3 source and artifacts
