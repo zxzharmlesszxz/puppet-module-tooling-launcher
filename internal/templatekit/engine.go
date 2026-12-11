@@ -181,7 +181,7 @@ func (e *Engine) Plan(sync bool) (Plan, error) {
 	if raw, ok := actualCI["unmanaged"].(bool); !ok || raw {
 		p.Errors = append(p.Errors, "central CI must be managed")
 	}
-	for _, key := range []string{"project", "file", "ref", "host", "remote"} {
+	for _, key := range []string{"project", "file", "ref", "host", "remote", "component"} {
 		if !reflect.DeepEqual(ci[key], actualCI[key]) {
 			p.Errors = append(p.Errors, "invalid central CI "+key)
 		}
@@ -466,5 +466,5 @@ func (e *Engine) metadataChecks(m Mapping, sync bool) []string {
 }
 func mustStrings(v any) []string { r, _ := stringsList(v); return r }
 
-const gitlabCISource = "include:\n<% if @configs['remote'] -%>\n  - remote: '<%= @configs.fetch('remote') %>'\n<% else -%>\n  - project: '<%= @configs.fetch('project') %>'\n    ref: '<%= @configs.fetch('ref') %>'\n    file: '<%= @configs.fetch('file') %>'\n<% end -%>\n"
+const gitlabCISource = "include:\n<% if @configs['component'] -%>\n  - component: '<%= @configs.fetch('component') %>'\n<% elsif @configs['remote'] -%>\n  - remote: '<%= @configs.fetch('remote') %>'\n<% else -%>\n  - project: '<%= @configs.fetch('project') %>'\n    ref: '<%= @configs.fetch('ref') %>'\n    file: '<%= @configs.fetch('file') %>'\n<% end -%>\n"
 const githubCISource = "name: Puppet module\n'on':\n  push:\n    branches: ['**']\n    tags: ['v*']\npermissions:\n  contents: read\n  actions: read\njobs:\n  module:\n    uses: <%= @configs.fetch('project') %><%= @configs.fetch('file') %>@<%= @configs.fetch('ref') %>\n    secrets:\n      FORGE_URL: ${{ secrets.FORGE_URL }}\n      FORGE_PUBLISH_TOKEN: ${{ secrets.FORGE_PUBLISH_TOKEN }}\n"

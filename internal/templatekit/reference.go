@@ -112,6 +112,37 @@ func (c CIReference) Config(moduleHost string) (string, Mapping, error) {
 	}
 	return target, m, nil
 }
+
+var gitlabComponentPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]*$`)
+
+func gitlabComponentName(value any) (string, error) {
+	config := mapping(value)
+	name := str(config["component"])
+	if !allowed(config, "component") || !gitlabComponentPattern.MatchString(name) {
+		return "", fmt.Errorf("template ci.gitlab must declare a single valid component name")
+	}
+	return name, nil
+}
+
+func (t *Template) gitlabComponentConfig(ref Reference, host string) (string, Mapping, error) {
+	name, err := gitlabComponentName(t.CI["gitlab"])
+	if err != nil {
+		return "", nil, err
+	}
+	if ref.Subdir != "" {
+		return "", nil, fmt.Errorf("GitLab CI components require a template at repository root")
+	}
+	componentHost, project, _ := strings.Cut(ref.Repository, "/")
+	if !strings.EqualFold(host, componentHost) {
+		return "", nil, fmt.Errorf("GitLab CI component host must match module hosting server")
+	}
+	if (len(t.Revision) != 40 && len(t.Revision) != 64) || !isHex(t.Revision) {
+		return "", nil, fmt.Errorf("GitLab CI component requires a resolved commit SHA")
+	}
+	component := "$CI_SERVER_FQDN/" + project + "/" + name + "@" + t.Revision
+	return ".gitlab-ci.yml", Mapping{"unmanaged": false, "component": component}, nil
+}
+
 func (t *Template) CIConfig(provider, host, explicit, legacy string) (string, Mapping, error) {
 	if explicit == "" && legacy != "" {
 		if provider != "gitlab" {
@@ -128,13 +159,18 @@ func (t *Template) CIConfig(provider, host, explicit, legacy string) (string, Ma
 		return ".gitlab-ci.yml", Mapping{"unmanaged": false, "project": legacy, "file": "/ci/puppet-module.yml", "ref": "v0.6.0"}, nil
 	}
 	if explicit == "" {
-		entry := str(t.CI[provider])
-		if entry == "" {
+		selection := t.CI[provider]
+		entry := str(selection)
+		component := provider == "gitlab" && mapping(selection) != nil
+		if entry == "" && !component {
 			return "", nil, fmt.Errorf("template has no %s CI; select --ci explicitly", provider)
 		}
 		ref, err := ParseReference(t.Reference)
 		if err != nil {
 			return "", nil, err
+		}
+		if component {
+			return t.gitlabComponentConfig(ref, host)
 		}
 		if ref.Subdir != "" {
 			entry = ref.Subdir + "/" + entry

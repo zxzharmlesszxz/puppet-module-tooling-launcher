@@ -39,7 +39,9 @@ commits, remote changes or publication.
   another physical clone. CLI overrides .sync.yml; an omitted provider comes from
   origin. Host config contains image/executable settings, never tokens or modules.
 - .sync.yml selects template.use and optional ci.use/ci.provider. CI defaults to
-  the selected template version. Different teams/hosts can use different templates.
+  the selected template version. A template with ci.gitlab.component generates
+  a SHA-pinned include:component on the module's GitLab instance. Different
+  teams/hosts can use different templates.
 
 ```sh
 pmtool help

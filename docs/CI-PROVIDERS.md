@@ -89,7 +89,11 @@ credential in a workflow that expects subsequent push CI. See
 
 ## Generated files and shared workflow
 
-GitLab sync manages `.gitlab-ci.yml` with project/ref/file include.
+GitLab sync manages `.gitlab-ci.yml` with `include:component` when the selected
+template declares `ci.gitlab.component`. It pins the component to the template's
+resolved commit SHA. GitLab CI file declarations still generate
+`include:project` with `ref` and `file` for the same server. See
+[CI from the selected template](TEMPLATES.md#ci-from-the-selected-template).
 GitHub sync manages `.github/workflows/puppet-module.yml` calling the selected
 reusable workflow. It triggers on branch and v-tag pushes; it does not duplicate
 checks for PR events. GitHub requires the reusable workflow under `.github/workflows`

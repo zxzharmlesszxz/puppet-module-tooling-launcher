@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Generate SHA-pinned GitLab CI component includes from versioned team templates.
+
 ## Release 3.3.0
 
 - Update the minimum Go version, checks/build images and GitHub Actions toolchain to Go 1.27.4.

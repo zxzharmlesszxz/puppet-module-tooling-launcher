@@ -152,6 +152,17 @@ func readFile(root, name string) ([]byte, error) {
 	return os.ReadFile(path) // #nosec G304 -- SafePath and the regular-file check above constrain the template/module read.
 }
 
+func validateGitLabComponentFile(root, name string) error {
+	file := "templates/" + name
+	if _, err := readFile(root, file+".yml"); !os.IsNotExist(err) {
+		return err
+	}
+	if _, err := readFile(root, file+"/template.yml"); err != nil {
+		return fmt.Errorf("GitLab component %q: %w", name, err)
+	}
+	return nil
+}
+
 var namePattern = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 var versionPattern = regexp.MustCompile(`^(?:v?[0-9]+(?:\.[0-9]+){0,2}(?:[-+][A-Za-z0-9.-]+)?|[a-fA-F0-9]{40})$`)
 
@@ -302,9 +313,19 @@ func Load(root, reference, revision string) (*Template, error) {
 	if raw, exists := manifest["ci"]; exists {
 		t.CI = mapping(raw)
 		if t.CI == nil || !allowed(t.CI, "gitlab", "github") {
-			return nil, fmt.Errorf("template CI must map providers to files")
+			return nil, fmt.Errorf("template CI must map providers to YAML files or a GitLab component")
 		}
-		for _, v := range t.CI {
+		for provider, v := range t.CI {
+			if provider == "gitlab" && mapping(v) != nil {
+				name, err := gitlabComponentName(v)
+				if err != nil {
+					return nil, err
+				}
+				if err := validateGitLabComponentFile(root, name); err != nil {
+					return nil, err
+				}
+				continue
+			}
 			file := str(v)
 			if !strings.HasSuffix(file, ".yml") && !strings.HasSuffix(file, ".yaml") {
 				return nil, fmt.Errorf("template CI must be YAML")

@@ -320,8 +320,24 @@ Default CI uses the package repository and exact resolved commit SHA, including
 when template.use names a tag. An explicit CI reference retains its own chosen ref.
 An omitted/missing provider entry fails unless the module supplies an explicit CI.
 
-The engine generates GitLab project includes for the same server. For a public
-GitHub template consumed by GitLab it emits a remote include with this shape:
+A template at the repository root can declare a GitLab CI/CD component:
+
+```yaml
+ci:
+  gitlab:
+    component: puppet-module
+```
+
+Package it at `templates/puppet-module.yml` or
+`templates/puppet-module/template.yml`. pmtool emits
+`include:component` with `$CI_SERVER_FQDN/<project>/<component>@<resolved SHA>`.
+The module and component must be on the same GitLab instance. The caller needs
+a pmtool release that supports the component declaration. See
+[GitLab CI/CD components](https://docs.gitlab.com/ci/components/).
+
+A GitLab YAML file declaration generates a project include for the same server.
+For a public GitHub template consumed by GitLab it emits a remote include with
+this shape:
 
 ```yaml
 include:
