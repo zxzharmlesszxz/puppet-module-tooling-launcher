@@ -16,6 +16,11 @@ See [native workflow guarantees](GO-WORKFLOW.md) for guards and recovery.
 
 ## Local commands
 
+`pmtool version` and the first line of `pmtool help` show the launcher version.
+A build can set the version explicitly. Otherwise, pmtool reads the module version
+embedded by Go, including the tag selected by `go install`. An unversioned local
+build reports `dev`.
+
 Help, docs, command completion and AI exports need no Docker, image, module, token
 or socket. They do not create host configuration:
 

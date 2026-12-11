@@ -7,6 +7,7 @@
 - Update the default VoxBox SDK to 10.2.0 for OpenVox 8, pinned by its multi-platform digest.
 - Update golangci-lint to v2.16.0, govulncheck to v1.11.0 and Trivy to 0.77.0.
 - Document local image selection and custom SDK requirements.
+- Report the embedded Go module version for binaries built with `go install`.
 
 ## Release 3.3.0
 

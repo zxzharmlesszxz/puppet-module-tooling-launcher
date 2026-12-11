@@ -11,10 +11,22 @@
 належать pmtool. Окремий Docker image містить лише інструменти й залежності.
 Контракти, baseline та правила аудиту належать шаблону команди.
 
+## Встановлення
+
+Завантажте бінарник для Linux або macOS із [GitHub Releases](https://github.com/zxzharmlesszxz/puppet-module-tooling-launcher/releases)
+або зберіть його через Go:
+
+```sh
+go install github.com/zxzharmlesszxz/puppet-module-tooling-launcher/v3/cmd/pmtool@latest
+```
+
+Щоб зафіксувати версію, замініть `@latest` на тег релізу. Go встановлює
+`pmtool` у `GOBIN` або за замовчуванням у `$(go env GOPATH)/bin`. Додайте
+цей каталог до `PATH` і перевірте встановлену версію через `pmtool version`.
+
 ## Використання
 
-Встановіть бінарник Linux/macOS amd64/arm64 як pmtool. Для типового executor
-потрібні Docker CLI і локальний daemon. Із уже налаштованого модуля,
+Для типового executor потрібні Docker CLI і локальний daemon. Із уже налаштованого модуля,
 де .sync.yml вибирає опублікований шаблон:
 
 ```sh

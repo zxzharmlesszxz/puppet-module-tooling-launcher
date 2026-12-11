@@ -8,15 +8,27 @@ The pinned upstream [VoxBox](https://github.com/voxpupuli/container-voxbox) imag
 supplies Ruby and validation dependencies. No custom runtime image is required.
 Team templates supply module baselines, contracts and audit policy.
 
+## Install
+
+Download the binary for Linux or macOS from [GitHub Releases](https://github.com/zxzharmlesszxz/puppet-module-tooling-launcher/releases)
+or build it with Go:
+
+```sh
+go install github.com/zxzharmlesszxz/puppet-module-tooling-launcher/v3/cmd/pmtool@latest
+```
+
+Replace `@latest` with a release tag to pin the version. Go installs `pmtool`
+in `GOBIN`, or in `$(go env GOPATH)/bin` by default. Add that directory to
+`PATH` and check the installed version with `pmtool version`.
+
 ## Use
 
 CI and review waits show a spinner and elapsed time. Terminal pipeline watches
 update pipeline and job rows in place and retain one final panel.
 CI logs and redirected output report state changes and a heartbeat every minute.
 
-Install the binary for Linux/macOS, amd64/arm64, as `pmtool`. Docker CLI and a local
-Docker daemon are required for the default Docker validation executor; native CI
-uses preinstalled tools. Git/API and release operations run in
+The default Docker validation executor requires Docker CLI and a local Docker
+daemon. Native CI uses preinstalled tools. Git/API and release operations run in
 Go on the host with the installed Git executable. From an already configured
 module clone with a published template selected in .sync.yml:
 
