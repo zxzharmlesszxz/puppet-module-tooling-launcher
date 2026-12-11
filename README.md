@@ -25,7 +25,7 @@ pmtool config init
 pmtool check
 ```
 
-The default image is `ghcr.io/voxpupuli/voxbox:10.1.0-openvox8@sha256:01bb8ce5e24d5b111934660f75e2786b4d7c7adcaa7518a564856d1d3041d10d`.
+The default image is `ghcr.io/voxpupuli/voxbox:10.2.0-openvox8@sha256:59841d10099f3756e8482e7b4b2be5825f804e4c2d48e9119d953dc3e2ee4f98`.
 The image in `~/.config/puppet-module-tooling/config.json` selects ERB/audit/template-test
 tools only. VoxBox validation and jig commands use --voxbox-image/VOXBOX_IMAGE
 overrides; changing config.image does not replace them. Image and launcher versions

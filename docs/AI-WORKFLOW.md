@@ -304,9 +304,8 @@ validation/specs/release checks, jig-backed module-new/module-convert/module-bui
 for scaffolding/packages, and the Go forge-publish operation for explicit uploads.
 Do not replace a managed team baseline with jig convert/renew. Conversion rewrites
 three development files and removes the lockfile; review customizations first.
-The pinned image bundles jig 2.5.0; upstream 2.5.1 adds conversion backups but is
-not automatically installed. Preserve image digests and distinguish tested bundles
-from newer upstream releases. Keep provider/template/Forge tokens, including
+Conversion backup behavior depends on the jig version in the selected image.
+Preserve image digests and distinguish tested bundles from newer upstream releases. Keep provider/template/Forge tokens, including
 GH_TOKEN, out of validators. CI log redaction must cover the configured
 FORGE_PUBLISH_TOKEN and FORGE_TOKEN as well as provider/template/job tokens.
 OS facts, executable-entity specs, pending/empty checks and 100% resource coverage

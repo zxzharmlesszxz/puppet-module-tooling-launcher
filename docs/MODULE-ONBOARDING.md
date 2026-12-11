@@ -193,8 +193,8 @@ pmtool module-convert
 ```
 
 Конвертація переписує Gemfile, Rakefile і spec/spec_helper.rb та прибирає Gemfile.lock.
-Перегляньте custom налаштування до застосування; у закріпленому образі jig 2.5.0
-не створює резервних копій. jig 2.5.1 додав .orig backups, але це не оновлює старий image pin.
+Перегляньте власні налаштування до застосування. Створення резервних копій
+залежить від версії jig у вибраному образі.
 Не конвертуйте baseline, яким уже керує pmtool: для нього використовуйте sync.
 Задайте metadata, namespace, author, license, supported OS, dependencies та fixtures явно.
 Збережіть .sync.yml і .rubocop.yml: вони використовуються нашим workflow.

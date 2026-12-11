@@ -24,7 +24,7 @@ pmtool check
 
 Конфіг: ~/.config/puppet-module-tooling/config.json. Він містить image і Docker
 executable, без токенів і параметрів модулів. Типовий image:
-ghcr.io/voxpupuli/voxbox:10.1.0-openvox8@sha256:01bb8ce5e24d5b111934660f75e2786b4d7c7adcaa7518a564856d1d3041d10d.
+ghcr.io/voxpupuli/voxbox:10.2.0-openvox8@sha256:59841d10099f3756e8482e7b4b2be5825f804e4c2d48e9119d953dc3e2ee4f98.
 config.image/--image задає середовище ERB/audit/template-test. VoxBox validators
 і команди jig використовують окремі pins: --voxbox-image/VOXBOX_IMAGE.
 Вибір модуля зберігається у .sync.yml:

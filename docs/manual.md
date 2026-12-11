@@ -156,7 +156,7 @@ Docker-backed workflow commands also create it when needed, including --dry-run.
 
 ```json
 {
-  "image": "ghcr.io/voxpupuli/voxbox:10.1.0-openvox8@sha256:01bb8ce5e24d5b111934660f75e2786b4d7c7adcaa7518a564856d1d3041d10d",
+  "image": "ghcr.io/voxpupuli/voxbox:10.2.0-openvox8@sha256:59841d10099f3756e8482e7b4b2be5825f804e4c2d48e9119d953dc3e2ee4f98",
   "docker": "docker"
 }
 ```
@@ -176,15 +176,62 @@ existing configurations but never cause a socket mount.
 
 ## Image selectors and environment
 
-| Selector                         | Applies to                                            | Precedence                      |
-| -------------------------------- | ----------------------------------------------------- | ------------------------------- |
-| `--image`, config `image`        | ERB, template audit helpers and template-test         | CLI → config → compiled default |
-| `--voxbox-image`, `VOXBOX_IMAGE` | Docker VoxBox validation/specs/release-checks and jig | CLI → env → compiled VoxBox pin |
+### Selecting local images
 
-Changing config.image does not replace the validator image. In native mode,
-installed executables/bundles are used; image selection does not install SDKs.
-The generator's CI uses compiled SDK pins independently of host image settings.
-Its --launcher-version overrides the generating version used for CI downloads.
+pmtool selects two images independently for local Docker execution.
+
+| Image                            | Operations                                                | Selection order                         |
+| -------------------------------- | --------------------------------------------------------- | --------------------------------------- |
+| `--image`, config `image`        | ERB rendering, template audit helpers, `template-test`    | CLI → config → compiled default         |
+| `--voxbox-image`, `VOXBOX_IMAGE` | Module validation, fixtures, specs, release checks, `jig` | CLI → environment → compiled VoxBox pin |
+
+Pass the global `--image` before the command and `--voxbox-image` after it.
+A full `check` uses the first image for audit and the second for module and
+release checks. In native mode pmtool invokes tools already present in the
+current environment.
+
+```sh
+sdk_image='registry.example.com/team/puppet-sdk:1.0.0'
+pmtool --image "$sdk_image" check --voxbox-image "$sdk_image"
+pmtool --image "$sdk_image" template-test --module ./my-template
+VOXBOX_IMAGE="$sdk_image" pmtool module-build
+```
+
+### Custom SDK requirements
+
+Match the interface for the operations you run.
+
+- ERB rendering needs `ruby` with `erb` and `json`. Ruby audit helpers need
+  their own Ruby dependencies. `template-test` runs the template's
+  `test/run.rb`, which can require additional tools and gems.
+- `module-new`, `module-convert` and `module-build` invoke `jig new module`,
+  `jig convert` and `jig build` respectively. The image must provide `jig`
+  and its dependencies. Docker runs `jig` as the entrypoint with the module
+  mounted at `/repo`.
+- For ordinary Docker validation, specs and release checks, pmtool passes
+  the task arguments to the image's default entrypoint and uses `/repo` as
+  the working directory. The entrypoint must run the requested tasks.
+- For native validation and release checks, and when pmtool prepares Forge
+  fixtures, provide `bundle`, `ruby` and Rake. pmtool calls
+  `bundle exec rake -f /opt/voxbox/Rakefile` for the Rake tasks. It sets
+  `BUNDLE_GEMFILE=/opt/voxbox/Gemfile`, `BUNDLE_PATH=/opt/voxbox/vendor/bundle`
+  and `BUNDLE_IGNORE_CONFIG=1`. Bundle-backed audit helpers use the same
+  Bundler paths with `bundle exec ruby`. Ensure these files and dependencies
+  are accessible to the executing user.
+- Transitive Forge fixture resolution calls `bundle exec ruby` with pmtool's
+  installer. The bundle must provide the `puppet` and `puppet_fixtures` Ruby
+  libraries and a working `puppet module install` command.
+
+| Operation                         | Rake tasks                                                                                    |
+| --------------------------------- | --------------------------------------------------------------------------------------------- |
+| `voxbox --stage validate`         | `validate`, `lint`, `rubocop`                                                                 |
+| `voxbox --stage unit`             | `spec`                                                                                        |
+| Forge fixtures prepared by pmtool | `fixtures:prep` or the Ruby dependency installer, then `spec:standalone` and `fixtures:clean` |
+| `release-checks`                  | `check`, `check_changelog`                                                                    |
+
+A full `check` runs validation, specs and release checks after audit. A custom
+SDK can support just the operations you need. Use `pmtool doctor` to check
+local Docker image availability or access to the native bundle and Rakefile.
 
 TOOLING_COLOR supplies auto/always/never when --color remains auto. A nonempty NO_COLOR
 disables launcher color even with --color always. TERM=dumb disables automatic
@@ -379,8 +426,8 @@ pmtool --executor native module-build
 ```
 
 `--stage validate|unit` selects one VoxBox phase; omission runs both. Validation runs all three Rake tasks: validate, lint and rubocop. The tool
-image must provide the requested executables and bundles. Full `check` requires
-the VoxBox toolchain. Native mode is explicit, uses the job user's filesystem and
+environment must provide the requested [SDK commands and bundles](#custom-sdk-requirements).
+Native mode is explicit, uses the job user's filesystem and
 environment, and offers no container filesystem/credential isolation of its own.
 Native mode refuses host Git/API commands, including status and pipeline reads.
 forge-publish is a separate host Go operation and also rejects --executor native.
@@ -521,8 +568,7 @@ module-convert is for initial onboarding only, before .sync.lock.json exists.
 Both conversion and its preview refuse that lock.
 The module must have a manifests directory. Conversion replaces
 Gemfile, Rakefile and spec/spec_helper.rb and removes Gemfile.lock. Review customizations
-first; the pinned VoxBox currently bundles jig 2.5.0 without conversion backups.
-The upstream jig 2.5.1 adds .orig backups, but does not update an existing image digest.
+first. Conversion backup behavior depends on the jig version in the selected image.
 For an already synchronized module use sync, not conversion or jig renew.
 Both operations use jig's embedded scaffold; the versioned team baseline still comes
 from template.use in .sync.yml. The two template formats are independent.
@@ -597,7 +643,7 @@ when upgrading. Template contracts and coverage policy remain team-owned.
 
 The Go module is github.com/zxzharmlesszxz/puppet-module-tooling-launcher/v3.
 The executable remains pmtool, and release downloads use the existing repository
-URL without a Go-major path suffix. Build tools/source installs use Go 1.27.4 and the
+URL without a Go-major path suffix. Build tools/source installs use Go 1.27.5 and the
 /v3 Go package path for the current major release. The runtime remains the pinned OpenVox 8 VoxBox image; this
 major version does not adopt OpenVox 9 or automatically update bundled jig.
 

@@ -3,6 +3,10 @@
 ## Unreleased
 
 - Generate SHA-pinned GitLab CI component includes from versioned team templates.
+- Align source, development images and GitHub Actions on Go 1.27.5.
+- Update the default VoxBox SDK to 10.2.0 for OpenVox 8, pinned by its multi-platform digest.
+- Update golangci-lint to v2.16.0, govulncheck to v1.11.0 and Trivy to 0.77.0.
+- Document local image selection and custom SDK requirements.
 
 ## Release 3.3.0
 

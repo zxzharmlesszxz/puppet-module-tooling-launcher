@@ -80,11 +80,11 @@ rendered Ruby under supported module styles; linting ERB or engine assets alone
 does not qualify the output. Unit tests cover parser-independent rules without
 requiring Ruby. No scanner rules are weakened.
 Security scans include Trivy filesystem/license/secret/misconfiguration checks.
-The scanner is pinned to Trivy 0.76.2 and its multi-platform image digest in
+The scanner is pinned to Trivy 0.77.0 and its multi-platform image digest in
 Makefile through TRIVY_IMAGE. Scanner-only updates can be verified with
 `make trivy-filesystem`; they do not require rebuilding pmtool binaries.
-WORKFLOW_IMAGE defaults to pinned upstream VoxBox for OpenVox 8. Builds do not need
-a sibling environment checkout or a custom runtime image.
+WORKFLOW_IMAGE defaults to pinned upstream VoxBox 10.2.0 for OpenVox 8.
+Builds do not need a sibling environment checkout or a custom runtime image.
 
 Cross-builds copy the preloaded Go modules into a private writable temporary
 cache. Builds stay offline under the invoking UID/GID and preserve the image-owned
@@ -217,7 +217,7 @@ Build/check/clean never publish. After clean, reverify downloaded CI artifacts.
 
 ## Stock VoxBox compatibility evaluation
 
-The candidate is the pinned upstream VoxBox 10.1.0 release for OpenVox 8:
+The November 2026 compatibility run used this upstream VoxBox release for OpenVox 8:
 
 ```text
 ghcr.io/voxpupuli/voxbox:10.1.0-openvox8@sha256:01bb8ce5e24d5b111934660f75e2786b4d7c7adcaa7518a564856d1d3041d10d
@@ -254,7 +254,7 @@ the supported execution architectures as well.
 
 ### Observed results: 2026-11-03
 
-The upstream latest tag still resolves to the candidate digest above. The local
+At the time, the upstream latest tag resolved to the digest above. The local
 Linux arm64 evaluation produced these results:
 
 - All 15 Ruby helper suites passed, with the failed documentation-parser suite
@@ -271,8 +271,8 @@ Linux arm64 evaluation produced these results:
 
 Functionally the stock image supplies the helpers' requirements. Findings in an
 upstream image alone do not require maintaining a custom image or block pmtool
-use. The selected candidate is 10.1.0-openvox8 (OpenVox 8.30.0), pinned by digest;
-do not substitute latest or OpenVox 9 implicitly. OpenVox 9 support is planned
+use. That run selected 10.1.0-openvox8 (OpenVox 8.30.0), pinned by digest.
+Keep current launcher defaults on a versioned OpenVox 8 image. OpenVox 9 support is planned
 for a separate future pmtool release with compatibility tests and migration
 documentation. The previous 10.0.0-openvox8
 release uses OpenVox 8.28.1: all 15 runtime suites and seven template suites passed,
@@ -466,7 +466,7 @@ argument parity, jig no-overwrite/preview plans and V3 bytes/auth/status handlin
 Team templates own fact-matrix completeness and spec/coverage gates; the neutral
 starter does not supply those checks.
 
-The launcher module, development/check image and source builds require Go 1.27.4.
+The launcher module, development/check image and source builds require Go 1.27.5.
 The go.mod directive matches GO_IMAGE; this is independent of the Ruby/OpenVox SDK.
 
 ## Version 3 source and artifacts
