@@ -7,7 +7,7 @@ permissions:
   contents: read
   actions: read
 env:
-  GO_IMAGE: golang:1.27.4
+  GO_IMAGE: golang:1.27.5
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -44,7 +44,7 @@ jobs:
           printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
       - env:
           BUILD_VERSION: ${{ steps.version.outputs.version }}
-          WORKFLOW_IMAGE: ${{ vars.TOOLING_IMAGE || 'ghcr.io/voxpupuli/voxbox:10.1.0-openvox8@sha256:01bb8ce5e24d5b111934660f75e2786b4d7c7adcaa7518a564856d1d3041d10d' }}
+          WORKFLOW_IMAGE: ${{ vars.TOOLING_IMAGE || 'ghcr.io/voxpupuli/voxbox:10.2.0-openvox8@sha256:59841d10099f3756e8482e7b4b2be5825f804e4c2d48e9119d953dc3e2ee4f98' }}
         run: make build VERSION="$BUILD_VERSION"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

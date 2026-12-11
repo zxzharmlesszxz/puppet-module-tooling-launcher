@@ -1,0 +1,15 @@
+schema: 1
+name: 'PMTOOL_TEMPLATE_NAME'
+files_root: moduleroot
+defaults: config_defaults.yml
+contracts: []
+audit:
+  metadata:
+    semantic_version: true
+  tracked_ignored: true
+
+# To synchronize CI to modules, add your own workflow file and enable its entry.
+# See README.md#synchronize-your-ci-to-modules.
+# ci:
+#   gitlab: ci/puppet-module.yml
+#   github: .github/workflows/puppet-module.yml

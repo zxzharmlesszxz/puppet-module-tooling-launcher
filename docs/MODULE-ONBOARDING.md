@@ -1,7 +1,7 @@
 # Підключення та реліз Puppet-модуля
 
 Template: --template → .sync.yml template.use, без неявного шаблону.
-CI: --ci → .sync.yml ci.use → CI обраного шаблону на тому самому SHA.
+CI: --ci → .sync.yml ci.use → CI обраного шаблону на тому самому SHA. Без вибору CI лишається під керуванням модуля.
 Provider: --provider → .sync.yml ci.provider → визначення з origin.
 Модульний .sync.yml містить template.use, optional ci.use/ci.provider; config.json — image/docker; socket є сумісним застарілим полем і не монтується.
 Токени лише через env. Деталі: docs ci.
@@ -50,20 +50,20 @@ skill — `ai export --format skill --output ./puppet-module-workflow/SKILL.md`.
 Якщо команда ще не має шаблону, створіть новий пакет окремо від каталогу модуля:
 
 ```sh
-pmtool template-init --name team_template --output ../team-template --provider both
+pmtool template-init --name team_template --output ../team-template
 pmtool template-test --module ../team-template
 ```
 
 Генерація локальна: без Docker, мережі та host config; Git потрібний лише з --origin. Каталог має бути новим,
-батьківський — наявним без symlink. Провайдер — gitlab, github або both (типово both).
-Для template-test потрібний tools image або явний native SDK. Dev-бінарнику генератора
-потрібний `--launcher-version vX.Y.Z`, що вказує на опублікований стабільний launcher.
+батьківський — наявним без symlink. Додайте власний CI й розкоментуйте
+потрібний запис `ci` в `template.yml`, щоб синхронізувати його підключення до модулів.
+Блок посилається на README. Для `template-test` потрібен tools image або native SDK.
 
 Створіть окремий порожній проєкт шаблону на GitLab/GitHub і передайте його URL
 через --origin під час генерації:
 
 ```sh
-pmtool template-init --name team_template --output ../team-template --provider gitlab --origin https://git.example.com/team/puppet-template.git
+pmtool template-init --name team_template --output ../team-template --origin https://git.example.com/team/puppet-template.git
 ```
 
 Це альтернатива першому виклику генератора, а не повторний запуск у той самий
@@ -193,8 +193,8 @@ pmtool module-convert
 ```
 
 Конвертація переписує Gemfile, Rakefile і spec/spec_helper.rb та прибирає Gemfile.lock.
-Перегляньте custom налаштування до застосування; у закріпленому образі jig 2.5.0
-не створює резервних копій. jig 2.5.1 додав .orig backups, але це не оновлює старий image pin.
+Перегляньте власні налаштування до застосування. Створення резервних копій
+залежить від версії jig у вибраному образі.
 Не конвертуйте baseline, яким уже керує pmtool: для нього використовуйте sync.
 Задайте metadata, namespace, author, license, supported OS, dependencies та fixtures явно.
 Збережіть .sync.yml і .rubocop.yml: вони використовуються нашим workflow.
@@ -542,7 +542,7 @@ GitLab modules use a project include on the same server, or an anonymous HTTPS
 remote include for public GitHub templates, pinned to the selected SHA. GitHub
 modules use the reusable workflow on the same GitHub server. Other cross-server
 combinations fail explicitly; select compatible CI with --ci or ci.use.
-Missing template CI for the selected provider fails unless CI is explicitly supplied.
+Without a CI selection for the provider, sync preserves module-owned CI.
 
 The selected template owns contracts, generated files and audit scripts. A team
 may require executable-entity specs and 100% resource coverage through its policy. Contract

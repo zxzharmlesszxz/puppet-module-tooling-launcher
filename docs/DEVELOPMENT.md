@@ -9,7 +9,7 @@ internal/templatekit owns template checkout/authentication, schema and policy lo
 CI selection, baseline rendering requests, sync, ownership and general audit.
 internal/fixturekit owns standard Forge installer configuration, private credentials and
 temporary fixture manifests. internal/scaffold owns neutral starter assets and
-provider-specific CI generation.
+exclusive new-directory writes.
 internal/workflow contains only the embedded command catalog. docs contains the
 embedded manuals and assistant guidance; test contains Make target regressions.
 
@@ -57,8 +57,8 @@ Embedded docs are checked against every catalog command/option, including aliase
 Documented pmtool docs --section examples must resolve locally to a unique section.
 Link/anchor checks are separate from content/behavior review. A green launcher test
 suite does not prove team CI or a skipped external template integration passed.
-Generated starter CI must declare every secret forwarded by the engine caller and
-publish a newline-terminated GITHUB_PATH entry; regressions exercise both contracts.
+Regressions verify starter CI stays opt-in, unmanaged module workflows remain
+intact, and generated GitHub callers contain no secret declarations.
 Formatting targets recurse through cmd/internal/docs, including internal/scaffold.
 
 ## Checks
@@ -80,11 +80,11 @@ rendered Ruby under supported module styles; linting ERB or engine assets alone
 does not qualify the output. Unit tests cover parser-independent rules without
 requiring Ruby. No scanner rules are weakened.
 Security scans include Trivy filesystem/license/secret/misconfiguration checks.
-The scanner is pinned to Trivy 0.76.2 and its multi-platform image digest in
+The scanner is pinned to Trivy 0.77.0 and its multi-platform image digest in
 Makefile through TRIVY_IMAGE. Scanner-only updates can be verified with
 `make trivy-filesystem`; they do not require rebuilding pmtool binaries.
-WORKFLOW_IMAGE defaults to pinned upstream VoxBox for OpenVox 8. Builds do not need
-a sibling environment checkout or a custom runtime image.
+WORKFLOW_IMAGE defaults to pinned upstream VoxBox 10.2.0 for OpenVox 8.
+Builds do not need a sibling environment checkout or a custom runtime image.
 
 Cross-builds copy the preloaded Go modules into a private writable temporary
 cache. Builds stay offline under the invoking UID/GID and preserve the image-owned
@@ -217,7 +217,7 @@ Build/check/clean never publish. After clean, reverify downloaded CI artifacts.
 
 ## Stock VoxBox compatibility evaluation
 
-The candidate is the pinned upstream VoxBox 10.1.0 release for OpenVox 8:
+The November 2026 compatibility run used this upstream VoxBox release for OpenVox 8:
 
 ```text
 ghcr.io/voxpupuli/voxbox:10.1.0-openvox8@sha256:01bb8ce5e24d5b111934660f75e2786b4d7c7adcaa7518a564856d1d3041d10d
@@ -254,7 +254,7 @@ the supported execution architectures as well.
 
 ### Observed results: 2026-11-03
 
-The upstream latest tag still resolves to the candidate digest above. The local
+At the time, the upstream latest tag resolved to the digest above. The local
 Linux arm64 evaluation produced these results:
 
 - All 15 Ruby helper suites passed, with the failed documentation-parser suite
@@ -271,10 +271,8 @@ Linux arm64 evaluation produced these results:
 
 Functionally the stock image supplies the helpers' requirements. Findings in an
 upstream image alone do not require maintaining a custom image or block pmtool
-use. The selected candidate is 10.1.0-openvox8 (OpenVox 8.30.0), pinned by digest;
-do not substitute latest or OpenVox 9 implicitly. OpenVox 9 support is planned
-for a separate future pmtool release with compatibility tests and migration
-documentation. The previous 10.0.0-openvox8
+use. That run selected 10.1.0-openvox8 (OpenVox 8.30.0), pinned by digest.
+The previous 10.0.0-openvox8
 release uses OpenVox 8.28.1: all 15 runtime suites and seven template suites passed,
 but its RuboCop reported 11 redundant keyword_init settings and its scan reported
 one CRITICAL and 80 HIGH findings under the same filters. Linux amd64 execution
@@ -283,6 +281,34 @@ performed during this evaluation.
 
 
 ## OpenVox 8 and 9: development-tool compatibility
+
+pmtool v3.4.0 defaults to VoxBox `10.2.0-openvox8` with OpenVox 8.34.0. The full
+release build and launcher checks passed with this default.
+
+The December 11, 2026 run also verified the official VoxBox `10.2.0-openvox9`
+with OpenVox 9.5.0. Launcher `workflow-check` passed real ERB rendering,
+Forge fixture integration, and Ruby lint. Neon template 2.0.5 passed all nine
+suites using the v3.4.0 binary. For Debian 12 and 13, FacterDB used its 5.6.0
+facts when no matching 6.2.0 data was available. The OS matrix checks passed.
+
+From the launcher checkout:
+
+```sh
+voxbox9='ghcr.io/voxpupuli/voxbox:10.2.0-openvox9@sha256:57768882e3c163dc750966c032298fe1445fcac93e08ee82a1ac0bc3ec6b45bd'
+make workflow-check WORKFLOW_IMAGE="$voxbox9"
+```
+
+From a Neon template checkout, select the same image and the built v3.4.0 binary:
+
+```sh
+make test IMAGE="$voxbox9" PMTOOL=/absolute/path/to/pmtool
+```
+
+These runs establish SDK compatibility for launcher tooling and the template's
+test suite. Individual modules and packaged agent or server upgrades require
+their own validation.
+
+### November 2026 local probes
 
 Evaluation on 2026-11-03 compared the same launcher helpers, team template and
 RSpec harness on Linux arm64. Production module code was outside this evaluation.
@@ -320,10 +346,8 @@ The same code passed:
 
 No OpenVox-specific helper or template branch was required. A common pmtool
 codebase and release with separate dependency environments and an 8/9 CI matrix
-fits the observed differences. Keep 8 as the current default and make a future
-9 lane explicit. Do not infer production-module compatibility or full PDK 9
-support from this tooling test. An official VoxBox 9 image will need its own
-qualification once available. No source commits, pushes or releases were made.
+fits the observed differences. At the time this comparison covered local
+development environments and sample catalogue compilation.
 
 
 ### OpenVox 9 on Ruby 4.0: follow-up verification
@@ -365,16 +389,14 @@ changelog-only preparation commit separate, with Unreleased notes finalized by
 release-finalize for the selected version.
 
 internal/fixturekit owns standard Forge installer configuration, private credentials and
-temporary fixture manifests. internal/scaffold owns neutral starter assets,
-generated provider validation CI
+temporary fixture manifests. internal/scaffold owns neutral starter assets
 and exclusive new-directory writes. No deployed team template is embedded.
-Tests check provider selection/schema, conflicts/symlinks/traversal, Git-free
+Tests check opt-in CI/schema, conflicts/symlinks/traversal, Git-free
 default generation, Docker/config isolation, real ERB sync/audit and the Ruby fixture
 suite. Origin regressions use actual temporary Git repositories and test unborn
 main, exact remote storage, caller environment/parent isolation and Git failures;
 no real provider, commit or push is involved.
-The generated validation CI intentionally omits publication; do not fake green
-forge-publish or silently adopt team contracts.
+Teams supply their own CI and publication checks.
 
 Host log regressions use local HTTP/TLS fixtures only: both API endpoints,
 credential-free signed redirects, unsafe redirects/status/size/cancellation,
@@ -466,7 +488,7 @@ argument parity, jig no-overwrite/preview plans and V3 bytes/auth/status handlin
 Team templates own fact-matrix completeness and spec/coverage gates; the neutral
 starter does not supply those checks.
 
-The launcher module, development/check image and source builds require Go 1.27.4.
+The launcher module, development/check image and source builds require Go 1.27.5.
 The go.mod directive matches GO_IMAGE; this is independent of the Ruby/OpenVox SDK.
 
 ## Version 3 source and artifacts

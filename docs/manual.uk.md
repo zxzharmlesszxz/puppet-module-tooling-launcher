@@ -15,6 +15,10 @@ Git/API та релізи виконуються в Go через хостови
 
 ## Локальні команди
 
+`pmtool version` і перший рядок `pmtool help` показують версію лаунчера.
+Збірка може задати версію явно. Інакше pmtool читає версію модуля з метаданих Go,
+зокрема тег, вибраний через `go install`. Локальна збірка без версії показує `dev`.
+
 ```sh
 pmtool help
 pmtool docs launcher
@@ -58,7 +62,7 @@ config show створює відсутній конфіг; config path лише
 
 ```json
 {
-  "image": "ghcr.io/voxpupuli/voxbox:10.1.0-openvox8@sha256:01bb8ce5e24d5b111934660f75e2786b4d7c7adcaa7518a564856d1d3041d10d",
+  "image": "ghcr.io/voxpupuli/voxbox:10.2.0-openvox8@sha256:59841d10099f3756e8482e7b4b2be5825f804e4c2d48e9119d953dc3e2ee4f98",
   "docker": "docker"
 }
 ```
@@ -67,8 +71,7 @@ config show створює відсутній конфіг; config path лише
 --executor docker|native, --color auto|always|never, --dry-run, --help, --version.
 Параметри операції після команди: --module, --branch, --ref, --title, --watch,
 --file, --files, --version, --ci, --provider, --template, --voxbox-image, --stage. Для pipeline-logs також: --pipeline, --job, --failed,
---tail, --output; для template-init: --name, --output, --launcher-version, --origin та
-окремий вибір provider. --name також задає назву для module-new. Для документації: --section.
+--tail, --output; для template-init: --name, --output, --origin. --name також задає назву для module-new. Для документації: --section.
 
 --files — один рядок відносних шляхів через пробіли, без shell-парсингу. Лапки
 навколо аргументу не додають підтримку пробілів усередині назви. Явний commit
@@ -83,10 +86,68 @@ Unicode використовуйте автоматичний selection без -
 
 ## Вибір images і сумісні команди
 
---image та поле config.image вибирають середовище ERB, template audit і template-test.
-Вони не замінюють образ перевірок і jig: --voxbox-image → VOXBOX_IMAGE → вбудований pin.
-Native використовує вже встановлені executables/bundles. Генератор CI бере SDK pins
-із бінарника, незалежно від host config; --launcher-version задає версію завантаження.
+### Вибір образів для локального запуску
+
+Для локального запуску в Docker pmtool вибирає два образи окремо.
+
+Типове середовище — OpenVox 8. Інтеграційні тести лаунчера й тести командного
+шаблону також пройшли на офіційному VoxBox з OpenVox 9.5.0. Щоб прогнати їх
+на OpenVox 9, виберіть образ явно. Сумісність конкретного модуля перевіряйте
+його тестами. Дивіться [сумісність SDK](DEVELOPMENT.md#openvox-8-and-9-development-tool-compatibility).
+
+| Образ                             | Операції                                                   | Пріоритет вибору                              |
+| --------------------------------- | ---------------------------------------------------------- | --------------------------------------------- |
+| `--image`, поле `image` у конфігу | Рендеринг ERB, перевірки аудиту шаблону, `template-test`   | CLI → конфіг → вбудований дефолт              |
+| `--voxbox-image`, `VOXBOX_IMAGE`  | Валідація модуля, fixtures, specs, перевірки релізу, `jig` | CLI → змінна оточення → вбудований пін VoxBox |
+
+Глобальний `--image` передавайте перед командою, а `--voxbox-image` після неї.
+Повний `check` використовує перший образ для аудиту, а другий для перевірок
+модуля й релізу. У native-режимі pmtool викликає інструменти, встановлені
+в поточному середовищі.
+
+```sh
+sdk_image='registry.example.com/team/puppet-sdk:1.0.0'
+pmtool --image "$sdk_image" check --voxbox-image "$sdk_image"
+pmtool --image "$sdk_image" template-test --module ./my-template
+VOXBOX_IMAGE="$sdk_image" pmtool module-build
+```
+
+### Вимоги до власного SDK
+
+SDK має підтримувати інтерфейс операцій, які ви запускаєте.
+
+- Для рендерингу ERB потрібен `ruby` з бібліотеками `erb` та `json`. Ruby-скрипти
+  аудиту потребують своїх Ruby-залежностей. Команда `template-test` запускає
+  `test/run.rb` із шаблону, який може вимагати додаткові інструменти й gems.
+- `module-new`, `module-convert` та `module-build` викликають відповідно
+  `jig new module`, `jig convert` і `jig build`. Образ має містити `jig` та
+  його залежності. У Docker `jig` слугує entrypoint, а модуль змонтовано в `/repo`.
+- Для звичайної валідації, specs і перевірок релізу в Docker pmtool передає
+  назви задач штатному entrypoint образу. Він має виконати ці задачі.
+  Робочий каталог — `/repo`.
+- Для валідації та перевірок релізу в native-режимі, а також під час
+  підготовки Forge fixtures потрібні `bundle`, `ruby` та Rake. Для Rake-задач
+  pmtool викликає `bundle exec rake -f /opt/voxbox/Rakefile` і встановлює
+  `BUNDLE_GEMFILE=/opt/voxbox/Gemfile`, `BUNDLE_PATH=/opt/voxbox/vendor/bundle`
+  та `BUNDLE_IGNORE_CONFIG=1`. Перевірки аудиту, що потребують bundle,
+  використовують ті самі шляхи через `bundle exec ruby`. Користувач запуску
+  повинен мати доступ до цих файлів і залежностей.
+- Для транзитивних Forge fixtures pmtool запускає свій інсталятор через
+  `bundle exec ruby`. Bundle має містити бібліотеки `puppet` і `puppet_fixtures`,
+  а команда `puppet module install` має бути доступна.
+
+| Операція                               | Задачі Rake                                                                                |
+| -------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `voxbox --stage validate`              | `validate`, `lint`, `rubocop`                                                              |
+| `voxbox --stage unit`                  | `spec`                                                                                     |
+| Підготовка Forge fixtures через pmtool | `fixtures:prep` або Ruby-інсталятор залежностей, далі `spec:standalone` і `fixtures:clean` |
+| `release-checks`                       | `check`, `check_changelog`                                                                 |
+
+Повний `check` виконує валідацію, specs і перевірки релізу після аудиту.
+Для окремих команд достатньо підтримати відповідні операції. `pmtool doctor`
+перевіряє наявність локальних образів Docker або доступ до bundle і Rakefile
+в native-режимі.
+
 TOOLING_COLOR задає auto/always/never, якщо --color залишено auto; непорожній NO_COLOR вимикає
 колір launcher навіть із --color always. TERM=dumb вимикає автоматичний колір;
 перенаправлена документація зберігається як Markdown. COLUMNS задає ширину довідки.
@@ -198,6 +259,12 @@ VoxBox запускаються pmtool через хостовий Docker. Жо�
 не отримує Docker socket. Токени, credentials шаблону й автор комміту
 надаються лише потрібному кроку; у validator-кроки вони не передаються.
 
+У Docker-кроці `release-checks`, зокрема у фінальному кроці `check`, pmtool
+передає Git параметр `safe.directory=/repo` лише для цього контейнера.
+Так Rake може виконати `git ls-files`, якщо власник змонтованого репозиторію
+відрізняється від користувача контейнера. Native-перевірки використовують
+наявну конфігурацію Git.
+
 ```sh
 pmtool --executor native voxbox --stage validate
 pmtool --executor native voxbox --stage unit
@@ -210,8 +277,8 @@ pmtool --executor native module-build
 Native виконує той самий план установленими інструментами job без Docker.
 Це явний режим із прямим доступом до файлової системи та environment job,
 не sandbox. Host Git/API-команди, включно зі status та pipeline reads, у цьому
-режимі заборонені; локальні help/settings/template-init обробляються раніше. Для вибраних кроків job image
-має містити потрібні інструменти: VoxBox для перевірок, jig для module-build.
+режимі заборонені; локальні help/settings/template-init обробляються раніше.
+Для вибраних кроків мають бути доступні [команди й залежності SDK](#вимоги-до-власного-sdk).
 Генерація й конвертація використовують Docker. forge-publish — окрема Go-команда
 на хості, яка також відхиляє --executor native.
 
@@ -269,31 +336,27 @@ preflight та draft до завершення uploads збережено. VERSI
 ## Генерація шаблону та логи pipeline
 
 ```sh
-pmtool template-init --name team_template --output ./new-template --provider both
+pmtool template-init --name team_template --output ./new-template
 pmtool template-test --module ./new-template
 pmtool pipeline-logs --ref main --failed --tail 100
 pmtool pipeline-logs --pipeline 123 --job 456 --tail 0 --output ./job.log
 ```
 
 Генератор працює локально без Docker і мережі; Git потрібний лише з --origin URL. Каталог призначення має бути
-новим, батьківський — наявним без symlink. Провайдер: gitlab, github або both
-(типово both). CI закріплює стабільну версію генератора; dev-бінарю потрібний
-`--launcher-version vX.Y.Z`. Стартовий шаблон керує лише `.editorconfig`, додає
-тести, опис schema 1 та CI валідації. Контракти, поріг покриття й публікацію Forge
-команда додає окремо. Нові каталоги/файли мають 0700/0600. Preview друкує план
-без перевірки доступності destination; write error може лишити неповний новий
-каталог. Перегляньте його або виберіть новий шлях. Наявний каталог не використовується
-повторно. Генератор нічого не комітить і не пушить.
+новим, батьківський — наявним без symlink. Стартовий шаблон керує
+`.editorconfig`, додає локальні тести й опис schema 1. Додайте власний CI й
+розкоментуйте потрібний запис `ci` у `template.yml`, щоб синхронізувати його
+підключення в модулях. Нові каталоги й файли мають права 0700/0600. Preview
+друкує план. У разі помилки запису перегляньте неповний каталог або виберіть
+новий шлях.
 
-NAME починається з малої ASCII літери й далі містить лише малі ASCII літери, цифри,
-підкреслення або дефіси; module-new дефісів не дозволяє. --launcher-version перевіряє
-лише синтаксис версії, а не доступність релізу чи сумісність. Обирайте опублікований
-launcher, який підтримує згенерований CI.
+NAME починається з малої ASCII літери й далі містить лише малі ASCII літери,
+цифри, підкреслення або дефіси. `module-new` приймає назви без дефісів.
 
 Генератор не створює hosted project. Створіть окремий репозиторій шаблону на
 GitLab/GitHub і передайте --origin URL: команда ініціалізує Git/main без комміту
 та додасть remote. Без параметра локальний Git не створюється — підключіть його
-вручну. --provider лишається незалежним, типово both. Приймаються HTTP(S), SSH та
+вручну. Приймаються HTTP(S), SSH та
 SCP-style URL без credentials/query/fragment, з namespace і repository. SSH тут
 лише зберігається як remote; template fetch лишається HTTPS. Наявність remote й
 доступ до нього не перевіряються. Preview показує Origin без запуску Git; apply
@@ -351,8 +414,7 @@ module-new створює новий підкаталог у --module (типо�
 Metadata та OS/releases потрібно заповнити.
 module-convert призначений лише для початкової адаптації до першого sync: він замінює
 Gemfile, Rakefile і spec/spec_helper.rb та прибирає Gemfile.lock. Перегляньте custom зміни
-заздалегідь: закріплений VoxBox містить jig 2.5.0 без backup під час конвертації.
-У jig 2.5.1 додано .orig backups, але старий digest образу автоматично не оновлюється.
+заздалегідь. Створення резервних копій залежить від версії jig у вибраному образі.
 Конвертація та її preview відхиляють наявний .sync.lock.json і вимагають каталог
 manifests. Модулі з керованим baseline оновлюються лише через sync. Jig-каркас та team template.use
 мають різні формати й окреме призначення. module-build запускає jig build; правила
@@ -382,8 +444,8 @@ CI зберігає protected tag, exact-main та release-check gates пере�
 платформа, зокрема Debian 13, тоді зупиняє suite замість тихого пропуску. Це доповнює
 вимоги обраного шаблону до executable specs, pending/skipped suites і resource coverage.
 Наявність фактів не доводить виконання всіх сценаріїв: реальні resource/parameter assertions
-мають використовувати повну on_supported_os матрицю. Типове середовище — OpenVox 8;
-OpenVox 9 потребує окремо перевіреного environment lane.
+мають використовувати повну on_supported_os матрицю. Перевіряйте модуль
+за матрицею шаблону на кожному SDK, який плануєте використовувати.
 
 Validation-крок VoxBox виконує всі три Rake tasks: validate, lint та rubocop.
 Це синтаксис, Puppet lint та Ruby lint; --stage validate не скорочує цей набір.
@@ -401,8 +463,8 @@ Validation виконує validate, lint і rubocop; unit та release checks з
 Не переміщуйте старі теги й не вибирайте неопублікований шаблон.
 
 Поточний Go module/import path має суфікс /v3; executable, назва репозиторію, release URL і
-шлях config.json лишаються чинними. Go toolchain — 1.27.4, runtime — закріплений
-VoxBox з OpenVox 8. Це не перехід на OpenVox 9 і не автоматичне оновлення jig.
+шлях config.json лишаються чинними. Go toolchain — 1.27.5, runtime — закріплений
+VoxBox з OpenVox 8 за замовчуванням.
 Повна [таблиця заміни команд](manual.md#upgrading-to-20).
 
 

@@ -126,6 +126,9 @@ func TestRealERBCICallersAndSync(t *testing.T) {
 			}
 			if provider == "github" {
 				body := read(t, e.Root, GitHubCI)
+				if strings.Contains(body, "secrets:") || strings.Contains(body, "FORGE_") {
+					t.Fatal("caller imposed a secret contract on the reusable workflow", body)
+				}
 				if !strings.Contains(body, "uses: team/template/.github/workflows/module.yml@"+fixtureRevision) || !strings.Contains(body, "actions: read") || strings.Contains(body, "pull_request:") {
 					t.Fatal(body)
 				}
@@ -137,6 +140,45 @@ func TestRealERBCICallersAndSync(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestRealERBGitLabComponentMigration(t *testing.T) {
+	template, e := fixture(t)
+	e.Render = rubyRenderer(t)
+	syncFixture(t, e)
+
+	template.CI = Mapping{"gitlab": Mapping{"component": "puppet-module"}}
+	legacy := snapshot(t, e.Root)
+	requireError(t, e.Run(true, true), "conflict: .gitlab-ci.yml")
+	requireError(t, e.Run(true, false), "conflict: .gitlab-ci.yml")
+	if !reflect.DeepEqual(legacy, snapshot(t, e.Root)) {
+		t.Fatal("unapproved GitLab component migration changed files")
+	}
+
+	e.Files = ".gitlab-ci.yml"
+	if err := e.Run(true, true); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(legacy, snapshot(t, e.Root)) {
+		t.Fatal("approved preview changed files")
+	}
+	syncFixture(t, e)
+	e.Files = ""
+	want := "include:\n  - component: '$CI_SERVER_FQDN/team/template/puppet-module@" + fixtureRevision + "'\n"
+	if body := read(t, e.Root, ".gitlab-ci.yml"); body != want {
+		t.Fatal(body)
+	}
+	before := snapshot(t, e.Root)
+	if err := e.Run(false, false); err != nil {
+		t.Fatal(err)
+	}
+	syncFixture(t, e)
+	if !reflect.DeepEqual(before, snapshot(t, e.Root)) {
+		t.Fatal("GitLab component sync changed already synchronized files")
+	}
+
+	yamlPut(t, e.Root, ".sync.yml", Mapping{".gitlab-ci.yml": Mapping{"component": "wrong"}})
+	requireError(t, e.Run(false, false), "invalid central CI component")
 }
 
 func TestRealModuleProfileAgreesWithGoSelection(t *testing.T) {

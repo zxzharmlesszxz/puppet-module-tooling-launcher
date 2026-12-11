@@ -194,6 +194,52 @@ func TestSyncPreviewConflictsApprovalAndIdempotence(t *testing.T) {
 	e.Files = "domain.txt"
 	requireError(t, e.Run(true, false), "non-baseline")
 }
+func TestSyncLeavesCIUnmanagedWithoutASelection(t *testing.T) {
+	for _, provider := range []string{"gitlab", "github"} {
+		t.Run(provider, func(t *testing.T) {
+			template, e := fixture(t)
+			e.Provider = provider
+			ownCI := ".gitlab-ci.yml"
+			if provider == "github" {
+				e.OriginHost = "github.com"
+				template.Reference = "github.com/team/template@v1"
+				template.CI = Mapping{"github": ".github/workflows/module.yml"}
+				ownCI = GitHubCI
+			}
+			syncFixture(t, e)
+			previous, err := e.inventory()
+			if err != nil || previous.Files[ownCI] == "" {
+				t.Fatalf("fixture CI was not previously managed: %v", err)
+			}
+
+			template.CI = nil
+			for _, path := range []string{".gitlab-ci.yml", GitHubCI} {
+				put(t, e.Root, path, "custom pipeline: "+path+"\n")
+			}
+			before := snapshot(t, e.Root)
+			if err := e.Run(true, true); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(before, snapshot(t, e.Root)) {
+				t.Fatal("preview edited the module")
+			}
+			syncFixture(t, e)
+			if err := e.Run(false, false); err != nil {
+				t.Fatal(err)
+			}
+			current, err := e.inventory()
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, path := range []string{".gitlab-ci.yml", GitHubCI} {
+				if read(t, e.Root, path) != before[path] || current.Files[path] != "" {
+					t.Fatalf("sync changed or claimed module-owned CI: %s", path)
+				}
+			}
+		})
+	}
+}
+
 func TestGroupDisableRemovalReenableAndLegacyProfile(t *testing.T) {
 	for _, group := range []string{"repository", "package"} {
 		t.Run(group, func(t *testing.T) {

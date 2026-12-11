@@ -50,11 +50,10 @@ the request.
 
 ## Template authoring and CI logs
 
-Use template-init --name NAME --output NEW_DIRECTORY --provider gitlab|github|both
-(default both) to create a neutral schema-1 validation starter. It runs offline
-without Docker; Git is needed only with explicit --origin URL to initialize main
-and add the remote locally. No hosted project, commit or push is created. Existing destinations are refused. Review its policies and
-run template-test; add tested team contracts and publication gates before adoption.
+Use `template-init --name NAME --output NEW_DIRECTORY` to create a schema-1
+starter with local tests. Add your own CI and enable `ci` in the manifest to
+synchronize its caller into modules. Git is needed only with an explicit
+`--origin URL`. The output directory must be new.
 
 ```text
 pmtool pipeline-logs [--ref REF] [--pipeline ID] [--job ID] [--failed] [--tail N] [--output NEW_FILE]

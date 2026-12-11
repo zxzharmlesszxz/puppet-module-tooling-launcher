@@ -39,7 +39,10 @@ commits, remote changes or publication.
   another physical clone. CLI overrides .sync.yml; an omitted provider comes from
   origin. Host config contains image/executable settings, never tokens or modules.
 - .sync.yml selects template.use and optional ci.use/ci.provider. CI defaults to
-  the selected template version. Different teams/hosts can use different templates.
+  the selected template version. A template with ci.gitlab.component generates
+  a SHA-pinned include:component on the module's GitLab instance. Without a CI
+  selection, sync preserves module-owned CI. Different
+  teams/hosts can use different templates.
 
 ```sh
 pmtool help
@@ -53,11 +56,11 @@ pmtool status
 - Upstream image CVE scans are explicit and advisory: report findings as warnings,
   without blocking module commands or requiring a custom image. Scanner failures
   are errors; do not describe them as clean scans. Keep source/Go security gates
-  strict. Preserve the selected OpenVox 8 image release and digest; OpenVox 9
-  support will be introduced in a separate future pmtool release, with its own
-  compatibility tests and documented migration.
-- The runtime is pinned upstream VoxBox with OpenVox 8; do not restore custom
-  runtime builds/publication. pmtool-checks is a development-only Go/lint image.
+  strict. Use a digest-pinned upstream VoxBox image. OpenVox 8 is the default;
+  OpenVox 9.5.0 is a verified option for launcher integration and team template
+  tests. Validate modules individually before changing their SDK.
+- pmtool-checks is a development-only Go/lint image. Use upstream VoxBox for
+  module tooling.
 - The default Docker executor pins the environment image ID. Plans, settings, checkout, sync and general audit run in Go.
   ERB exchanges JSON with a minimal Ruby worker; template-owned checks use the SDK. Never mount a Docker
   socket into the tool environment; pmtool starts VoxBox directly on the host.
@@ -222,17 +225,17 @@ No rc.N tags/prereleases, implicit followTags or tag movement are authorized.
 
 ## Template generation and CI log inspection (1.1.0)
 
-Use template-init --name NAME --output NEW_DIRECTORY --provider gitlab|github|both
-for a neutral schema-1 validation starter. It is local/offline and refuses existing
-output; optional --origin URL initializes Git/main and adds that remote only; never generate over a team template. The starter has an ERB/default pair,
-self-tests, schema docs and provider CI, not team contracts, coverage enforcement
-or Forge publishing. Add reviewed policies and tests; then run template-test.
-Development builds need --launcher-version pointing to a published stable release.
+Use `template-init --name NAME --output NEW_DIRECTORY` for a neutral schema-1
+starter with ERB, defaults, self-tests and authoring docs. Generation is local
+and refuses existing output. Add team contracts, audit rules, coverage and
+publication separately. Add team CI and enable its entry in `template.yml` to
+synchronize the caller into modules. The generated manifest links to its README
+for the commented example. Run `template-test` after editing.
 Generation never creates a hosted project or performs a commit/push. Create the
 template's remote separately; pass --origin URL to initialize Git/main and add it
 locally, or omit the option for generation without Git and connect manually later.
 --origin accepts credential-free HTTP(S), SSH and SCP-style URLs; this is remote
-configuration, not SSH template fetching. Provider remains an independent choice.
+configuration. Template fetching uses HTTPS.
 Dry-run validates the URL and records Origin without Git/network/files. Apply
 checks Git first; post-generation Git errors preserve the files and partial repo. Review/test, commit and push
 main, wait for CI, then publish the reviewed annotated version tag. Only then use
@@ -253,8 +256,8 @@ Do not replace log APIs with ad hoc curl or publish a second tag after a log err
 Documentation must distinguish the neutral validation starter from production team
 policy: do not claim coverage/contract/publication checks are enabled by generation.
 Keep onboarding, native workflow guarantees, EN/UK manuals, README, embedded docs
-and AI exports aligned. The generated GitHub caller forwards only Forge secrets;
-optional TOOLING_TEMPLATE_* declarations are not automatic secret forwarding.
+and AI exports aligned. Generated GitHub callers pass no secrets. A module-owned
+caller can configure credential mapping for its team workflow.
 The optional PMTOOL_TEST_TEMPLATE regression needs a supplied checkout inside
 the integration environment; a SKIP is not evidence that a team template passed.
 
@@ -302,9 +305,8 @@ validation/specs/release checks, jig-backed module-new/module-convert/module-bui
 for scaffolding/packages, and the Go forge-publish operation for explicit uploads.
 Do not replace a managed team baseline with jig convert/renew. Conversion rewrites
 three development files and removes the lockfile; review customizations first.
-The pinned image bundles jig 2.5.0; upstream 2.5.1 adds conversion backups but is
-not automatically installed. Preserve image digests and distinguish tested bundles
-from newer upstream releases. Keep provider/template/Forge tokens, including
+Conversion backup behavior depends on the jig version in the selected image.
+Preserve image digests and distinguish tested bundles from newer upstream releases. Keep provider/template/Forge tokens, including
 GH_TOKEN, out of validators. CI log redaction must cover the configured
 FORGE_PUBLISH_TOKEN and FORGE_TOKEN as well as provider/template/job tokens.
 OS facts, executable-entity specs, pending/empty checks and 100% resource coverage

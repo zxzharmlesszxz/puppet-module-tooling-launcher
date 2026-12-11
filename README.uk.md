@@ -11,10 +11,22 @@
 належать pmtool. Окремий Docker image містить лише інструменти й залежності.
 Контракти, baseline та правила аудиту належать шаблону команди.
 
+## Встановлення
+
+Завантажте бінарник для Linux або macOS із [GitHub Releases](https://github.com/zxzharmlesszxz/puppet-module-tooling-launcher/releases)
+або зберіть його через Go:
+
+```sh
+go install github.com/zxzharmlesszxz/puppet-module-tooling-launcher/v3/cmd/pmtool@latest
+```
+
+Щоб зафіксувати версію, замініть `@latest` на тег релізу. Go встановлює
+`pmtool` у `GOBIN` або за замовчуванням у `$(go env GOPATH)/bin`. Додайте
+цей каталог до `PATH` і перевірте встановлену версію через `pmtool version`.
+
 ## Використання
 
-Встановіть бінарник Linux/macOS amd64/arm64 як pmtool. Для типового executor
-потрібні Docker CLI і локальний daemon. Із уже налаштованого модуля,
+Для типового executor потрібні Docker CLI і локальний daemon. Із уже налаштованого модуля,
 де .sync.yml вибирає опублікований шаблон:
 
 ```sh
@@ -24,7 +36,12 @@ pmtool check
 
 Конфіг: ~/.config/puppet-module-tooling/config.json. Він містить image і Docker
 executable, без токенів і параметрів модулів. Типовий image:
-ghcr.io/voxpupuli/voxbox:10.1.0-openvox8@sha256:01bb8ce5e24d5b111934660f75e2786b4d7c7adcaa7518a564856d1d3041d10d.
+ghcr.io/voxpupuli/voxbox:10.2.0-openvox8@sha256:59841d10099f3756e8482e7b4b2be5825f804e4c2d48e9119d953dc3e2ee4f98.
+
+OpenVox 8 є типовим SDK. Інтеграційні тести лаунчера й тести командного шаблону
+також пройшли на офіційному VoxBox з OpenVox 9.5.0. Дивіться
+[перевірені образи й команди](docs/DEVELOPMENT.md#openvox-8-and-9-development-tool-compatibility).
+
 config.image/--image задає середовище ERB/audit/template-test. VoxBox validators
 і команди jig використовують окремі pins: --voxbox-image/VOXBOX_IMAGE.
 Вибір модуля зберігається у .sync.yml:
@@ -37,7 +54,7 @@ ci:
 ```
 
 Шаблон: --template → template.use, без неявного шаблону.
-CI: --ci → ci.use → CI шаблону на тому самому resolved SHA.
+CI: --ci → ci.use → CI шаблону на тому самому SHA. Без вибору CI лишається під керуванням модуля.
 Provider: --provider → ci.provider → визначення з origin.
 Для першого підключення наявного модуля виконайте [bootstrap](docs/MODULE-ONBOARDING.md#3-bootstrap-гілка),
 перш ніж запускати check проти ще не синхронізованого baseline.
@@ -54,23 +71,18 @@ URL у конфігурації не може містити пароль, query
 ## Створення шаблону та читання CI-логів
 
 ```sh
-pmtool template-init --name team_template --output ./new-template --provider both
+pmtool template-init --name team_template --output ./new-template
 pmtool template-test --module ./new-template
 pmtool pipeline-jobs --ref main
 pmtool pipeline-logs --ref main --failed --tail 100
 pmtool pipeline-logs --pipeline 123 --job 456 --tail 0 --output ./job.log
 ```
 
-`template-init` локально створює новий каталог із manifest schema 1, defaults,
-ERB-прикладом, документацією, тестами та CI GitLab/GitHub. Без --origin Docker, Git
-і мережа для генерації не потрібні. --origin URL опційно ініціалізує Git/main і додає
-remote без коммітів чи пушів; без параметра Git не потрібний. Hosted project
-створюється окремо. Наявні каталоги та файли не перезаписуються.
-Це стартовий пакет валідації: контракти команди й публікацію Forge додають явно.
-CI закріплює стабільну версію генератора; для dev-бінаря задайте
-`--launcher-version vX.Y.Z`. Окремо створіть remote-репозиторій шаблону,
-підключіть його через --origin при генерації або вручну перед публікацією. Деталі:
-[підключення та публікація](docs/TEMPLATES.md#connect-and-publish-the-repository).
+`template-init` створює новий каталог зі schema 1, defaults, ERB, документацією
+й тестами. `--origin URL` опційно ініціалізує локальні Git/main і remote.
+Додайте власний CI й розкоментуйте `ci` у `template.yml`, щоб синхронізувати
+його підключення в модулях. Деталі в [описі CI](docs/TEMPLATES.md#ci-from-the-selected-template)
+та [інструкції публікації шаблону](docs/TEMPLATES.md#connect-and-publish-the-repository).
 
 `pipeline-logs` читає логи через API поточного провайдера без змін Git.
 За замовчуванням виводить останні 100 рядків кожного job; `--failed` залишає
@@ -131,7 +143,7 @@ cmd/pmtool/          точка входу
 internal/pmtool/     CLI, конфіг, виконання, Go-тести
 internal/hostflow/   Git/API, релізи та Go-регресії
 internal/templatekit/ Go: шаблони, sync, ownership, загальний audit
-internal/scaffold/   нейтральний starter і генерація CI
+internal/scaffold/   нейтральний стартовий шаблон
 internal/workflow/   каталог команд
 docs/               документація, вбудована в pmtool
 test/               перевірки Make-таргетів source-релізів

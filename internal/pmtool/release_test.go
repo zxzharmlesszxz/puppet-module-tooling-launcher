@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"testing"
 )
@@ -92,12 +93,39 @@ func TestInvalidReleaseVersionDoesNotBuild(t *testing.T) {
 	}
 }
 
-func TestLauncherReportsInjectedVersion(t *testing.T) {
+func TestLauncherReportsResolvedVersion(t *testing.T) {
 	previous := version
-	version = "v1.2.3"
-	defer func() { version = previous }()
-	a, _, output := testApp(t)
-	if a.run([]string{"version"}) != 0 || !strings.HasPrefix(output.String(), "pmtool v1.2.3 (") {
-		t.Fatalf("injected version missing: %s", output)
+	t.Cleanup(func() { version = previous })
+
+	cases := []struct {
+		name      string
+		injected  string
+		embedded  string
+		available bool
+		want      string
+	}{
+		{name: "injected release", injected: "v3.4.0", embedded: "v3.3.0", available: true, want: "v3.4.0"},
+		{name: "injected dev", injected: "dev", embedded: "v3.3.0", available: true, want: "dev"},
+		{name: "tagged Go install", embedded: "v3.4.0", available: true, want: "v3.4.0"},
+		{name: "prerelease Go install", embedded: "v3.4.0-rc.1", available: true, want: "v3.4.0-rc.1"},
+		{name: "local checkout", embedded: "(devel)", available: true, want: "dev"},
+		{name: "empty module version", available: true, want: "dev"},
+		{name: "missing build info", want: "dev"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			version = resolveVersion(tc.injected, func() (*debug.BuildInfo, bool) {
+				if !tc.available {
+					return nil, false
+				}
+				return &debug.BuildInfo{Main: debug.Module{Version: tc.embedded}}, true
+			})
+			for _, command := range []string{"version", "--version", "help"} {
+				a, _, output := testApp(t)
+				if code := a.run([]string{command}); code != 0 || !strings.HasPrefix(output.String(), "pmtool "+tc.want+" ") {
+					t.Errorf("%s = %q (exit %d), want pmtool %s", command, output, code, tc.want)
+				}
+			}
+		})
 	}
 }

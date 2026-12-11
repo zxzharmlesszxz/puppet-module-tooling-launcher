@@ -13,7 +13,7 @@ import (
 	"syscall"
 )
 
-const voxboxImage = "ghcr.io/voxpupuli/voxbox:10.1.0-openvox8@sha256:01bb8ce5e24d5b111934660f75e2786b4d7c7adcaa7518a564856d1d3041d10d"
+const voxboxImage = "ghcr.io/voxpupuli/voxbox:10.2.0-openvox8@sha256:59841d10099f3756e8482e7b4b2be5825f804e4c2d48e9119d953dc3e2ee4f98"
 
 var containerImagePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._/:@-]*$`)
 
@@ -106,6 +106,10 @@ func (a *app) sequence(o operationOptions) workflowSequence {
 		}
 		if containsArgument(args, "unit") || containsArgument(args, "spec") || containsArgument(args, "check") {
 			command = append(command, "--tmpfs", directory+"/spec/fixtures/modules")
+		}
+		if name == "voxbox" && containsArgument(args, "check_changelog") {
+			command = append(command, "--env", "GIT_CONFIG_COUNT=1",
+				"--env", "GIT_CONFIG_KEY_0=safe.directory", "--env", "GIT_CONFIG_VALUE_0="+directory)
 		}
 		if a.getenv("NO_COLOR") != "" {
 			command = append(command, "--env", "NO_COLOR")

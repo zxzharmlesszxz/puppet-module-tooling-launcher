@@ -100,10 +100,9 @@ The local template-init command bypasses API, Docker and image config. It uses
 Git only with explicit --origin URL to initialize main and add the remote locally,
 without commits, tags or network access. Default generation remains Git-free. It
 creates a new directory with a neutral schema-1 validation starter, self-tests,
-authoring docs and selected GitLab/GitHub CI. It refuses existing output and
-symlink parents. This does not install team contracts, coverage enforcement or
-Forge publication. Stable generated CI verifies launcher downloads; dev builds
-need --launcher-version naming a published release. See [template authoring](TEMPLATES.md#create-a-template).
+authoring docs and a commented CI example. It refuses existing output and
+symlink parents. Add your team CI and enable the provider entry to manage its
+caller in modules. See [template authoring](TEMPLATES.md#create-a-template).
 
 ## Explicit Forge upload
 

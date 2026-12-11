@@ -89,27 +89,23 @@ credential in a workflow that expects subsequent push CI. See
 
 ## Generated files and shared workflow
 
-GitLab sync manages `.gitlab-ci.yml` with project/ref/file include.
+GitLab sync manages `.gitlab-ci.yml` with `include:component` when the selected
+template declares `ci.gitlab.component`. It pins the component to the template's
+resolved commit SHA. GitLab CI file declarations still generate
+`include:project` with `ref` and `file` for the same server. See
+[CI from the selected template](TEMPLATES.md#ci-from-the-selected-template).
 GitHub sync manages `.github/workflows/puppet-module.yml` calling the selected
 reusable workflow. It triggers on branch and v-tag pushes; it does not duplicate
 checks for PR events. GitHub requires the reusable workflow under `.github/workflows`
 and `workflow_call`; see [reusable workflows](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows).
-The caller passes only `FORGE_URL` and `FORGE_PUBLISH_TOKEN` to the reusable workflow.
+The generated caller passes no secrets. Use a module-owned caller when its
+reusable workflow needs caller-provided secrets.
 
-A template may supply both `ci/puppet-module.yml` and
-`.github/workflows/puppet-module.yml`. Publish the selected CI package before
-referencing it. This does not create repositories, mirrors, tags, protection
-rules or secrets. The generated starter uses Ubuntu runners for GitHub; adapt
-`runs-on` in the published workflow when using self-hosted runners.
-
-The validation starter runs audit and VoxBox validation/specs
-on branch pushes. It supplies no Forge publication. A production team workflow
-should verify protected metadata-matching tags against current main and successful
-required main jobs for that exact SHA, then perform release checks and publish
-through a real forge-publish job. Configure the required protected Forge secrets
-on consuming repositories; selecting a provider does not create those gates.
-Changing providers does not silently remove existing CI files; inspect and migrate
-the old CI configuration explicitly, and review all sync conflicts before replacement.
+A template may select its own CI files in `template.yml`. Publish the selected
+files before referencing them. Without a CI selection for the provider, sync
+leaves module CI in place. Review sync conflicts before replacing an existing
+caller. Define runner settings and any release gates in your team's workflow.
+See [CI selection](TEMPLATES.md#ci-from-the-selected-template).
 
 ## Release and recovery
 
@@ -181,7 +177,7 @@ GitLab modules use a project include on the same server, or an anonymous HTTPS
 remote include for public GitHub templates, pinned to the selected SHA. GitHub
 modules use the reusable workflow on the same GitHub server. Other cross-server
 combinations fail explicitly; select compatible CI with --ci or ci.use.
-Missing template CI for the selected provider fails unless CI is explicitly supplied.
+Without a CI selection for the provider, sync preserves existing module CI files.
 
 The selected template owns contracts, generated files and audit scripts. A team
 may require executable-entity specs and 100% resource coverage through its policy. Contract
@@ -215,9 +211,8 @@ these jobs. The image must already contain the selected tools.
 
 A team template can define its own shared installation include and variables
 such as PMTOOL_VERSION, PMTOOL_RELEASE_BASE and TOOLING_IMAGE. These names are not
-universal pmtool runtime settings. The generated starter instead embeds the
-selected launcher release/download URL and compiled SDK image pins in its YAML;
-edit/version that generated CI when changing them. In the launcher source
+universal pmtool runtime settings. The starter provides local tests and a
+commented manifest example. In the launcher source
 Actions workflow, vars.TOOLING_IMAGE selects WORKFLOW_IMAGE for SDK regressions
 only, independently of the IMAGE value compiled into release binaries.
 Private template reads require explicit
@@ -236,16 +231,8 @@ refused. Redaction covers known launcher tokens, not arbitrary CI secrets.
 See [log selection and limits](manual.md#pipeline-logs). Failed CI in mr/release-tag
 prints failed-job tails without weakening merge, exact-main or publication gates.
 
-`template-init` generates provider-specific validation YAML and a separate template
-self-test workflow. It has no implicit company runner tags or Forge publishing.
-Private GitLab templates still need CI_JOB_TOKEN inbound authorization. The
-starter GitHub workflow declares optional TOOLING_TEMPLATE_* secrets, but the
-current generated module caller forwards only FORGE_URL/FORGE_PUBLISH_TOKEN.
-Those optional template secrets are not populated automatically: private template
-audit needs explicit credential provisioning in the selected CI environment.
-Do not assume setting repository secrets alone forwards them through this caller. Add protected tag/exact-main checks and an actual
-forge-publish implementation before adopting full release-tag publication.
-
+`template-init` leaves CI files to the team. Its commented manifest block
+links to the README instructions for opting into CI synchronization.
 
 ## Token requirements and preflight
 
@@ -270,6 +257,6 @@ pmtool 3 prepares dependencies through the standard installer with a private
 temporary Puppet config, deletes it, then starts specs without read credentials.
 Native preparation runs in the job SDK and is trusted code; this is not a
 filesystem sandbox. See [fixtures](FIXTURES.md) and [token requirements](TOKENS.md).
-The generated GitHub caller still forwards publication fields only; configure
-read secrets explicitly in both caller and reusable workflow when adopting an
-authenticated proxy. Template selection alone does not grant secret access.
+For authenticated Forge fixtures on GitHub, provision read credentials in
+your CI. A module-owned caller can map the required secrets to its reusable
+workflow.

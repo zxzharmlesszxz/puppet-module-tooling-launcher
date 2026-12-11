@@ -14,7 +14,7 @@ func TestTemplateInitIsLocalAndNeverOverwrites(t *testing.T) {
 		t.Fatal(err)
 	}
 	a.cwd = physical
-	args := []string{"template-init", "--name", "team", "--output", "new-template", "--provider", "gitlab", "--launcher-version", "v2.0.0"}
+	args := []string{"template-init", "--name", "team", "--output", "new-template"}
 	if code := a.run(append([]string{"--dry-run"}, args...)); code != 0 || !strings.Contains(out.String(), "template.yml") {
 		t.Fatal("invalid preview")
 	}
@@ -38,9 +38,11 @@ func TestTemplateInitIsLocalAndNeverOverwrites(t *testing.T) {
 
 func TestNewFeatureCompletionIsLocal(t *testing.T) {
 	a, driver, out := testApp(t)
-	a.run([]string{"__complete", "template-init", "--provider", ""})
-	if !strings.Contains(out.String(), "both") {
-		t.Fatal("missing both-provider choice")
+	a.run([]string{"__complete", "template-init", "--"})
+	for _, flag := range []string{"--provider", "--launcher-version"} {
+		if strings.Contains(out.String(), flag) {
+			t.Fatalf("retired generation flag suggested: %s", flag)
+		}
 	}
 	out.Reset()
 	a.run([]string{"__complete", "template-init", "--or"})

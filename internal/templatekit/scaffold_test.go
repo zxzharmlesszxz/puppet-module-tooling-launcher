@@ -12,48 +12,11 @@ import (
 	"testing"
 
 	"github.com/zxzharmlesszxz/puppet-module-tooling-launcher/v3/internal/scaffold"
-	"go.yaml.in/yaml/v3"
 )
-
-func TestGeneratedGitHubWorkflowAcceptsEngineCallerSecrets(t *testing.T) {
-	template := generatedTemplate(t, "github")
-	workflow, err := readFile(template.Root, GitHubCI)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var callee, caller Mapping
-	if err := yaml.Unmarshal(workflow, &callee); err != nil {
-		t.Fatal(err)
-	}
-	if err := yaml.Unmarshal([]byte(githubCISource), &caller); err != nil {
-		t.Fatal(err)
-	}
-	declared := mapping(mapping(mapping(callee["on"])["workflow_call"])["secrets"])
-	forwarded := mapping(mapping(mapping(caller["jobs"])["module"])["secrets"])
-	if len(forwarded) == 0 {
-		t.Fatal("caller fixture has no secrets")
-	}
-	for name := range forwarded {
-		declaration, ok := declared[name]
-		if !ok || mapping(declaration)["required"] != false {
-			t.Fatalf("starter rejects optional caller secret %s", name)
-		}
-	}
-	jobs := mapping(callee["jobs"])
-	for _, raw := range jobs {
-		steps := mapping(raw)["steps"].([]any)
-		for _, step := range steps {
-			environment := mapping(mapping(step)["env"])
-			if _, ok := environment["FORGE_PUBLISH_TOKEN"]; ok {
-				t.Fatal("validation receives a Forge credential")
-			}
-		}
-	}
-}
 
 func generatedTemplate(t *testing.T, provider string) *Template {
 	t.Helper()
-	files, err := scaffold.Files(scaffold.Options{Name: "team", Provider: provider, Version: "v2.0.0", VoxBox: "voxbox:fixture"})
+	files, err := scaffold.Files("team")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,20 +33,6 @@ func generatedTemplate(t *testing.T, provider string) *Template {
 		t.Fatal(err)
 	}
 	return template
-}
-
-func TestGeneratedTemplateLoadsBothCIProviders(t *testing.T) {
-	for _, provider := range []string{"gitlab", "github"} {
-		template := generatedTemplate(t, provider)
-		host := "git.example.test"
-		if provider == "github" {
-			host = "github.com"
-		}
-		target, config, err := template.CIConfig(provider, host, "", "")
-		if err != nil || target == "" || config["ref"] != fixtureRevision || len(template.Defaults) != 1 {
-			t.Fatalf("generated template invalid: %s %+v %v", target, config, err)
-		}
-	}
 }
 
 func TestRealGeneratedStarterSyncAuditOverridesAndOwnSuite(t *testing.T) {
@@ -109,6 +58,14 @@ func TestRealGeneratedStarterSyncAuditOverridesAndOwnSuite(t *testing.T) {
 			plan, err := e.Plan(false)
 			if err != nil || len(plan.Errors) != 0 {
 				t.Fatalf("generated baseline audit: %+v %v", plan, err)
+			}
+			for _, target := range []string{".gitlab-ci.yml", GitHubCI} {
+				if _, exists := plan.Managed[target]; exists {
+					t.Fatalf("starter took ownership of %s", target)
+				}
+				if _, err := os.Stat(filepath.Join(root, target)); !os.IsNotExist(err) {
+					t.Fatalf("starter created a CI file: %s", target)
+				}
 			}
 			put(t, root, ".editorconfig", "drift")
 			plan, err = e.Plan(false)

@@ -1,5 +1,18 @@
 # Changelog
 
+## Release 3.4.0
+
+- Generate SHA-pinned GitLab CI component includes from versioned team templates.
+- Generate starter templates with local tests and an opt-in CI example. Leave module CI files in place when no CI is selected.
+- Keep secrets out of generated GitHub workflow callers. Set up caller-provided credentials in module-owned CI.
+- Align source, development images and GitHub Actions on Go 1.27.5.
+- Update the default VoxBox SDK to 10.2.0 for OpenVox 8, pinned by its multi-platform digest.
+- Document OpenVox 9.5.0 as a verified optional SDK for launcher integration and team template tests.
+- Update golangci-lint to v2.16.0, govulncheck to v1.11.0 and Trivy to 0.77.0.
+- Document local image selection and custom SDK requirements.
+- Report the embedded Go module version for binaries built with `go install`.
+- Scope Git's `safe.directory` to the mounted repository during Docker release checks.
+
 ## Release 3.3.0
 
 - Update the minimum Go version, checks/build images and GitHub Actions toolchain to Go 1.27.4.

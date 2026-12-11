@@ -11,25 +11,21 @@ import (
 	"github.com/zxzharmlesszxz/puppet-module-tooling-launcher/v3/internal/scaffold"
 )
 
-const templateInitHelp = `Usage: pmtool template-init --name NAME --output NEW_DIRECTORY [--provider gitlab|github|both] [--origin URL]
-Create a neutral schema-1 template with ERB, tests, authoring docs and validation CI.
+const templateInitHelp = `Usage: pmtool template-init --name NAME --output NEW_DIRECTORY [--origin URL]
+Create a schema-1 template with ERB, tests and authoring docs. See the generated README to enable CI synchronization.
 The destination must not exist. No Docker, network, config, commit or push.
 Without --origin, no Git is required. --origin URL initializes Git/main and adds origin locally.
-Default provider: both. --dry-run lists files without creating them.
-CI pins this stable launcher version; development builds require --launcher-version vX.Y.Z.
+--dry-run lists files without creating them.
 `
 
 func (a *app) initTemplate(args []string, dry bool) int {
 	flags := flag.NewFlagSet("template-init", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
-	o := scaffold.Options{Provider: "both", Version: version, VoxBox: voxboxImage}
-	var output, origin string
+	var name, output, origin string
 	var help bool
-	flags.StringVar(&o.Name, "name", "", "template name")
+	flags.StringVar(&name, "name", "", "template name")
 	flags.StringVar(&output, "output", "", "new template directory")
 	flags.StringVar(&origin, "origin", "", "initialize Git/main and add this remote URL locally")
-	flags.StringVar(&o.Provider, "provider", "both", "gitlab, github or both")
-	flags.StringVar(&o.Version, "launcher-version", version, "stable launcher version for generated CI")
 	flags.BoolVar(&help, "help", false, "help")
 	flags.BoolVar(&help, "h", false, "help")
 	check(flags.Parse(args))
@@ -37,8 +33,8 @@ func (a *app) initTemplate(args []string, dry bool) int {
 		must(fmt.Fprint(a.stdout, templateInitHelp))
 		return 0
 	}
-	if flags.NArg() != 0 || o.Name == "" || output == "" {
-		fail("use template-init --name NAME --output NEW_DIRECTORY [--provider gitlab|github|both] [--origin URL]")
+	if flags.NArg() != 0 || name == "" || output == "" {
+		fail("use template-init --name NAME --output NEW_DIRECTORY [--origin URL]")
 	}
 	flags.Visit(func(f *flag.Flag) {
 		if f.Name == "origin" {
@@ -48,7 +44,7 @@ func (a *app) initTemplate(args []string, dry bool) int {
 	if !filepath.IsAbs(output) {
 		output = filepath.Join(a.cwd, output)
 	}
-	files := must(scaffold.Files(o))
+	files := must(scaffold.Files(name))
 	if dry {
 		names := make([]string, 0, len(files))
 		for name := range files {

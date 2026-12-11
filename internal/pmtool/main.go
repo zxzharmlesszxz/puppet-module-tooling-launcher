@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"syscall"
 
@@ -22,11 +23,26 @@ import (
 	"github.com/zxzharmlesszxz/puppet-module-tooling-launcher/v3/internal/hostflow"
 )
 
-var version = "dev"
+var version string // Set by the release build with -ldflags -X.
 var defaultImage = voxboxImage
 
 var manual = documentation.Read("manual.md")
 var shortHelp = documentation.Read("HELP.md")
+
+func init() {
+	version = resolveVersion(version, debug.ReadBuildInfo)
+}
+
+func resolveVersion(injected string, readBuildInfo func() (*debug.BuildInfo, bool)) string {
+	if injected != "" {
+		return injected
+	}
+	info, ok := readBuildInfo()
+	if ok && info.Main.Version != "" && info.Main.Version != "(devel)" {
+		return info.Main.Version
+	}
+	return "dev"
+}
 
 type failure struct{ error }
 
