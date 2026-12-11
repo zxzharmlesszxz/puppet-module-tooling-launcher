@@ -11,9 +11,10 @@ func TestTemplateSuiteSelfChecksInGoAndPassesFixtureWithoutToolkitSource(t *test
 	for _, native := range []bool{false, true} {
 		a, d, _ := testApp(t)
 		for name, body := range map[string]string{
-			"template.yml": "schema: 1\nfiles_root: files\ndefaults: defaults.yml\n",
-			"defaults.yml": "{}\n",
-			"test/run.rb":  "puts 'template tests'\n",
+			"template.yml":            "schema: 1\nfiles_root: files\ndefaults: defaults.yml\n",
+			"defaults.yml":            ".editorconfig: {}\n",
+			"files/.editorconfig.erb": "root = true\n",
+			"test/run.rb":             "puts 'template tests'\n",
 		} {
 			path := filepath.Join(a.cwd, name)
 			if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
@@ -23,7 +24,7 @@ func TestTemplateSuiteSelfChecksInGoAndPassesFixtureWithoutToolkitSource(t *test
 				t.Fatal(err)
 			}
 		}
-		d.rendered = []byte(`["rendered CI\n"]`)
+		d.rendered = []byte(`["rendered baseline\n"]`)
 		if err := a.templateSuite(config{Docker: "docker"}, imageID, a.cwd, native); err != nil {
 			t.Fatal(err)
 		}

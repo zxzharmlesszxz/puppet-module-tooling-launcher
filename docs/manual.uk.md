@@ -71,8 +71,7 @@ config show створює відсутній конфіг; config path лише
 --executor docker|native, --color auto|always|never, --dry-run, --help, --version.
 Параметри операції після команди: --module, --branch, --ref, --title, --watch,
 --file, --files, --version, --ci, --provider, --template, --voxbox-image, --stage. Для pipeline-logs також: --pipeline, --job, --failed,
---tail, --output; для template-init: --name, --output, --launcher-version, --origin та
-окремий вибір provider. --name також задає назву для module-new. Для документації: --section.
+--tail, --output; для template-init: --name, --output, --origin. --name також задає назву для module-new. Для документації: --section.
 
 --files — один рядок відносних шляхів через пробіли, без shell-парсингу. Лапки
 навколо аргументу не додають підтримку пробілів усередині назви. Явний commit
@@ -337,31 +336,27 @@ preflight та draft до завершення uploads збережено. VERSI
 ## Генерація шаблону та логи pipeline
 
 ```sh
-pmtool template-init --name team_template --output ./new-template --provider both
+pmtool template-init --name team_template --output ./new-template
 pmtool template-test --module ./new-template
 pmtool pipeline-logs --ref main --failed --tail 100
 pmtool pipeline-logs --pipeline 123 --job 456 --tail 0 --output ./job.log
 ```
 
 Генератор працює локально без Docker і мережі; Git потрібний лише з --origin URL. Каталог призначення має бути
-новим, батьківський — наявним без symlink. Провайдер: gitlab, github або both
-(типово both). CI закріплює стабільну версію генератора; dev-бінарю потрібний
-`--launcher-version vX.Y.Z`. Стартовий шаблон керує лише `.editorconfig`, додає
-тести, опис schema 1 та CI валідації. Контракти, поріг покриття й публікацію Forge
-команда додає окремо. Нові каталоги/файли мають 0700/0600. Preview друкує план
-без перевірки доступності destination; write error може лишити неповний новий
-каталог. Перегляньте його або виберіть новий шлях. Наявний каталог не використовується
-повторно. Генератор нічого не комітить і не пушить.
+новим, батьківський — наявним без symlink. Стартовий шаблон керує
+`.editorconfig`, додає локальні тести й опис schema 1. Додайте власний CI й
+розкоментуйте потрібний запис `ci` у `template.yml`, щоб синхронізувати його
+підключення в модулях. Нові каталоги й файли мають права 0700/0600. Preview
+друкує план. У разі помилки запису перегляньте неповний каталог або виберіть
+новий шлях.
 
-NAME починається з малої ASCII літери й далі містить лише малі ASCII літери, цифри,
-підкреслення або дефіси; module-new дефісів не дозволяє. --launcher-version перевіряє
-лише синтаксис версії, а не доступність релізу чи сумісність. Обирайте опублікований
-launcher, який підтримує згенерований CI.
+NAME починається з малої ASCII літери й далі містить лише малі ASCII літери,
+цифри, підкреслення або дефіси. `module-new` приймає назви без дефісів.
 
 Генератор не створює hosted project. Створіть окремий репозиторій шаблону на
 GitLab/GitHub і передайте --origin URL: команда ініціалізує Git/main без комміту
 та додасть remote. Без параметра локальний Git не створюється — підключіть його
-вручну. --provider лишається незалежним, типово both. Приймаються HTTP(S), SSH та
+вручну. Приймаються HTTP(S), SSH та
 SCP-style URL без credentials/query/fragment, з namespace і repository. SSH тут
 лише зберігається як remote; template fetch лишається HTTPS. Наявність remote й
 доступ до нього не перевіряються. Preview показує Origin без запуску Git; apply

@@ -31,7 +31,7 @@ func (d *templateInitGitDriver) capturePlan(p plan) ([]byte, error) {
 }
 
 func templateOriginArgs(output, origin string) []string {
-	return []string{"template-init", "--name", "team", "--output", output, "--origin", origin, "--launcher-version", "v2.0.0"}
+	return []string{"template-init", "--name", "team", "--output", output, "--origin", origin}
 }
 
 func TestTemplateOriginValidatesWithoutLeakingCredentials(t *testing.T) {

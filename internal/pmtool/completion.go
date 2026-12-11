@@ -130,7 +130,7 @@ func (a *app) complete(opts options, words []string) int {
 	}
 	if !strings.Contains(current, "=") && len(completionEnum(previous)) == 0 {
 		switch previous {
-		case "--image", "--config", "--docker", "--socket", "--executor", "--stage", "--module", "--output", "--file", "--files", "--ci", "--template", "--ref", "--branch", "--title", "--watch", "--version", "--voxbox-image", "--ci-project", "--name", "--launcher-version", "--origin", "--pipeline", "--job", "--tail":
+		case "--image", "--config", "--docker", "--socket", "--executor", "--stage", "--module", "--output", "--file", "--files", "--ci", "--template", "--ref", "--branch", "--title", "--watch", "--version", "--voxbox-image", "--ci-project", "--name", "--origin", "--pipeline", "--job", "--tail":
 			return 0
 		}
 	}
@@ -153,7 +153,7 @@ func (a *app) complete(opts options, words []string) int {
 	} else if key, prefix, equal := strings.Cut(current, "="); equal && strings.HasPrefix(key, "--") {
 		values := completionEnum(key)
 		if key == "--provider" && command == "template-init" {
-			values = append(values, "both")
+			return 0
 		}
 		for _, value := range values {
 			if strings.HasPrefix(value, prefix) {
@@ -163,7 +163,7 @@ func (a *app) complete(opts options, words []string) int {
 	} else if values := completionEnum(previous); len(values) > 0 {
 		candidates = values
 		if previous == "--provider" && command == "template-init" {
-			candidates = append(candidates, "both")
+			return 0
 		}
 	} else {
 		switch command {
@@ -204,7 +204,7 @@ func (a *app) complete(opts options, words []string) int {
 				candidates = []string{"--section"}
 			}
 		case "template-init":
-			candidates = []string{"--name", "--output", "--provider", "--launcher-version", "--origin", "--help"}
+			candidates = []string{"--name", "--output", "--origin", "--help"}
 		case "version":
 		default:
 			candidates = a.commandCompletionFlags(opts, command)

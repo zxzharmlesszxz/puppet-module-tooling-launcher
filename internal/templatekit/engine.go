@@ -126,8 +126,10 @@ func (e *Engine) Plan(sync bool) (Plan, error) {
 	}
 	defaults := map[string]Mapping{}
 	maps.Copy(defaults, e.Template.Defaults)
-	defaults[target] = ci
-	baseline := map[string]bool{Lock: true, ".gitlab-ci.yml": true, GitHubCI: true}
+	baseline := map[string]bool{Lock: true}
+	if target != "" {
+		defaults[target] = ci
+	}
 	contracts := map[string]bool{}
 	for name := range defaults {
 		v, err := namespacePath(name, namespace)
@@ -177,13 +179,15 @@ func (e *Engine) Plan(sync bool) (Plan, error) {
 			p.Errors = append(p.Errors, fmt.Sprintf("resource coverage is mandatory and must be exactly %d%%", want))
 		}
 	}
-	actualCI := merge(ci, selection.Overrides[target])
-	if raw, ok := actualCI["unmanaged"].(bool); !ok || raw {
-		p.Errors = append(p.Errors, "central CI must be managed")
-	}
-	for _, key := range []string{"project", "file", "ref", "host", "remote", "component"} {
-		if !reflect.DeepEqual(ci[key], actualCI[key]) {
-			p.Errors = append(p.Errors, "invalid central CI "+key)
+	if target != "" {
+		actualCI := merge(ci, selection.Overrides[target])
+		if raw, ok := actualCI["unmanaged"].(bool); !ok || raw {
+			p.Errors = append(p.Errors, "central CI must be managed")
+		}
+		for _, key := range []string{"project", "file", "ref", "host", "remote", "component"} {
+			if !reflect.DeepEqual(ci[key], actualCI[key]) {
+				p.Errors = append(p.Errors, "invalid central CI "+key)
+			}
 		}
 	}
 	for _, group := range e.Template.Groups {
@@ -338,22 +342,25 @@ func (e *Engine) Plan(sync bool) (Plan, error) {
 			p.Errors = append(p.Errors, "conflict: "+item.target+"; review diff and explicitly approve replacement with --files")
 		}
 	}
-	for target, digest := range previous.Files {
-		if _, managed := inventory.Files[target]; managed || released[target] {
+	for path, digest := range previous.Files {
+		if path == ".gitlab-ci.yml" || path == GitHubCI {
+			continue
+		}
+		if _, managed := inventory.Files[path]; managed || released[path] {
 			continue
 		}
 		already := false
 		for _, c := range p.Changes {
-			already = already || c.Path == target
+			already = already || c.Path == path
 		}
 		if already {
 			continue
 		}
-		path, err := SafePath(e.Root, target)
+		absolutePath, err := SafePath(e.Root, path)
 		if err != nil {
 			return p, err
 		}
-		current, err := os.ReadFile(path) // #nosec G304 -- SafePath verified the selected module target.
+		current, err := os.ReadFile(absolutePath) // #nosec G304 -- SafePath verified the selected module path.
 		if os.IsNotExist(err) {
 			continue
 		}
@@ -361,12 +368,12 @@ func (e *Engine) Plan(sync bool) (Plan, error) {
 			return p, err
 		}
 		if !sync {
-			p.Errors = append(p.Errors, "retired template file still exists: "+target)
+			p.Errors = append(p.Errors, "retired template file still exists: "+path)
 			continue
 		}
-		p.Changes = append(p.Changes, Change{target, current, nil, true, true, 0644})
-		if hash(current) != digest && !approved[target] {
-			p.Errors = append(p.Errors, "conflict: "+target+"; locally changed file is preserved; approve removal with --files")
+		p.Changes = append(p.Changes, Change{path, current, nil, true, true, 0644})
+		if hash(current) != digest && !approved[path] {
+			p.Errors = append(p.Errors, "conflict: "+path+"; locally changed file is preserved; approve removal with --files")
 		}
 	}
 	content, err := jsonBytes(inventory)
@@ -467,4 +474,4 @@ func (e *Engine) metadataChecks(m Mapping, sync bool) []string {
 func mustStrings(v any) []string { r, _ := stringsList(v); return r }
 
 const gitlabCISource = "include:\n<% if @configs['component'] -%>\n  - component: '<%= @configs.fetch('component') %>'\n<% elsif @configs['remote'] -%>\n  - remote: '<%= @configs.fetch('remote') %>'\n<% else -%>\n  - project: '<%= @configs.fetch('project') %>'\n    ref: '<%= @configs.fetch('ref') %>'\n    file: '<%= @configs.fetch('file') %>'\n<% end -%>\n"
-const githubCISource = "name: Puppet module\n'on':\n  push:\n    branches: ['**']\n    tags: ['v*']\npermissions:\n  contents: read\n  actions: read\njobs:\n  module:\n    uses: <%= @configs.fetch('project') %><%= @configs.fetch('file') %>@<%= @configs.fetch('ref') %>\n    secrets:\n      FORGE_URL: ${{ secrets.FORGE_URL }}\n      FORGE_PUBLISH_TOKEN: ${{ secrets.FORGE_PUBLISH_TOKEN }}\n"
+const githubCISource = "name: Puppet module\n'on':\n  push:\n    branches: ['**']\n    tags: ['v*']\npermissions:\n  contents: read\n  actions: read\njobs:\n  module:\n    uses: <%= @configs.fetch('project') %><%= @configs.fetch('file') %>@<%= @configs.fetch('ref') %>\n"

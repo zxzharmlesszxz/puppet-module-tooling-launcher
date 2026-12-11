@@ -52,8 +52,8 @@ func TestCIReferenceAndTemplateRevisionDefaults(t *testing.T) {
 	if err != nil || target != GitHubCI || config["ref"] != fixtureRevision {
 		t.Fatal(target, config, err)
 	}
-	if _, _, err := template.CIConfig("gitlab", "git.example.test", "", ""); err == nil {
-		t.Fatal("missing provider CI silently accepted")
+	if target, config, err := template.CIConfig("gitlab", "git.example.test", "", ""); err != nil || target != "" || config != nil {
+		t.Fatal("missing provider CI did not leave CI unmanaged", target, config, err)
 	}
 	if _, _, err := template.CIConfig("gitlab", "git.example.test", "git.example.test/team/pipelines//module.yml@v1", ""); err != nil {
 		t.Fatal("explicit CI incorrectly requires template provider CI", err)

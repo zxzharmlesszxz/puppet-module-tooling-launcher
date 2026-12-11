@@ -60,8 +60,9 @@ ci:
 ```
 
 CLI overrides `.sync.yml`; an omitted provider is inferred from `origin`.
-CI defaults to the selected template's resolved version; `--ci repo/path@version`
-selects a different CI source. No fleet, team inventory or separate team checkout is needed.
+If the template declares CI for the provider, pmtool pins it to the template's
+resolved revision. `--ci repo/path@version` selects a different CI source.
+With neither selection, the module keeps ownership of its CI files. No fleet, team inventory or separate team checkout is needed.
 
 Repository identity comes from one repository-local `remote.origin.url`.
 Runner authentication rewrites stay transport configuration. The configured URL
@@ -93,7 +94,7 @@ Forge checks use the configured read access. See [doctor](docs/manual.md#doctor)
 ## Create a template and inspect CI logs
 
 ```sh
-pmtool template-init --name team_template --output ./new-template --provider both
+pmtool template-init --name team_template --output ./new-template
 pmtool template-test --module ./new-template
 pmtool pipeline-jobs --ref main
 pmtool pipeline-logs --ref main --failed --tail 100
@@ -103,11 +104,10 @@ pmtool pipeline-logs --pipeline 123 --job 456 --tail 0 --output ./job.log
 `template-init` is local and needs no module, Docker, network or credentials.
 Optional --origin URL initializes Git/main and adds the remote; otherwise Git is
 not required. It never creates a hosted project, commit, tag or push. The
-output directory must be new. Its validation starter is editable and has no team
-contracts or Forge publishing job; see [template authoring](docs/TEMPLATES.md#create-a-template).
-Generated CI pins the stable launcher that generated it; development builds need
-an explicit `--launcher-version vX.Y.Z`. Connect the generated package to its
-own origin and publish it before selecting it in modules; see
+output directory must be new. Add your own CI and enable its entry in
+`template.yml` to synchronize its caller into modules. See
+[template authoring](docs/TEMPLATES.md#ci-from-the-selected-template).
+Connect the package to its own origin and publish it before selecting it in modules. See
 [repository setup](docs/TEMPLATES.md#connect-and-publish-the-repository).
 
 `pipeline-logs` uses the current module's provider token and never modifies Git.
@@ -169,7 +169,7 @@ internal/pmtool/         CLI, configuration, plans, execution and Go tests
 internal/hostflow/       native Git, hosting API, release guards and regressions
 internal/templatekit/    template fetch/auth, sync, ownership and general audit
 internal/fixturekit/     standard Forge installer configuration and credential staging
-internal/scaffold/       neutral template starter and CI generation
+internal/scaffold/       neutral template starter
 internal/workflow/       embedded command catalog
 docs/                   embedded manuals, workflow and AI documentation
 test/                   source-release Make target regressions

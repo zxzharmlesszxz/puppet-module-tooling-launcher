@@ -126,6 +126,9 @@ func TestRealERBCICallersAndSync(t *testing.T) {
 			}
 			if provider == "github" {
 				body := read(t, e.Root, GitHubCI)
+				if strings.Contains(body, "secrets:") || strings.Contains(body, "FORGE_") {
+					t.Fatal("caller imposed a secret contract on the reusable workflow", body)
+				}
 				if !strings.Contains(body, "uses: team/template/.github/workflows/module.yml@"+fixtureRevision) || !strings.Contains(body, "actions: read") || strings.Contains(body, "pull_request:") {
 					t.Fatal(body)
 				}

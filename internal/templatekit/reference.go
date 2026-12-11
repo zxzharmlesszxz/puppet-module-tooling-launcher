@@ -163,7 +163,7 @@ func (t *Template) CIConfig(provider, host, explicit, legacy string) (string, Ma
 		entry := str(selection)
 		component := provider == "gitlab" && mapping(selection) != nil
 		if entry == "" && !component {
-			return "", nil, fmt.Errorf("template has no %s CI; select --ci explicitly", provider)
+			return "", nil, nil
 		}
 		ref, err := ParseReference(t.Reference)
 		if err != nil {

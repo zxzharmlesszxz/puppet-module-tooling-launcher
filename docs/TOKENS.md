@@ -120,11 +120,9 @@ through the explicit template secrets only to the fetch stage.
 
 Repository `GITHUB_TOKEN` permissions can be reduced by organization settings and
 cannot be elevated beyond the caller by a reusable workflow. Allowlist/secret
-forwarding is configured separately from choosing `ci.use`. The current generated
-caller forwards Forge publication settings only. The starter reusable workflow
-declares optional template secrets, but private template and fixture-read secrets
-still need an explicit caller/reusable-workflow update; setting them only on the
-developer's machine does not forward them. Keep a scoped PAT
+forwarding is configured separately from choosing `ci.use`. Generated callers
+pass no secrets. Use a module-owned caller to map any private template, Forge
+read or Forge publication secrets required by a reusable workflow. Keep a scoped PAT
 or App token for automated lifecycle changes requiring new push CI.
 
 ## Forge reads and publication in CI

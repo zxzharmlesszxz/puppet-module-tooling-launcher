@@ -49,8 +49,8 @@ The export is guidance, not authorization to commit, push or publish.
 ## Template generation
 
 ```sh
-pmtool --dry-run template-init --name team_template --output ./new-template --provider gitlab
-pmtool template-init --name team_template --output ./new-template --provider gitlab
+pmtool --dry-run template-init --name team_template --output ./new-template
+pmtool template-init --name team_template --output ./new-template
 pmtool template-test --module ./new-template
 ```
 
@@ -59,18 +59,13 @@ components. It refuses an existing directory/file/symlink and does not initializ
 Git unless --origin URL is supplied; host image config is never changed.
 With --origin it creates an unborn main branch and adds that remote locally,
 without commits, pushes, authentication or a network request. The hosted repository
-must be created separately. `--provider` is gitlab, github or both (default both),
-independent of module provider inference. The starter includes schema-1 authoring
-docs, ERB/defaults, actual self-tests and provider validation CI. It manages only
-`.editorconfig`; add reviewed team contracts, meaningful coverage checks and
-publication gates separately. New template directories use 0700 and files 0600.
-The preview lists planned files without checking destination availability. An
-apply write error can leave an incomplete new directory; inspect it before
-cleanup or choose a fresh destination. Existing directories are never reused. Do not claim 100% coverage from starter YAML.
-Generated CI pins this stable launcher release. With a development binary, supply
-`--launcher-version vX.Y.Z` naming an already published release. Nothing is committed,
-pushed or published by generation. Create the template's hosted repository;
-use --origin URL to initialize Git/main and connect it during generation, or add
+must be created separately. The starter includes schema-1 authoring docs,
+ERB/defaults and self-tests. It manages `.editorconfig`. Add your own CI and
+enable the matching `ci` entry in `template.yml` to synchronize its caller into
+modules. New template directories use 0700 and files 0600. The preview lists
+planned files without checking destination availability. If writing fails,
+inspect the incomplete directory or choose a fresh destination. Create the template's hosted
+repository and use --origin URL to initialize Git/main and connect it during generation, or add
 the remote manually when omitted. Preview includes Origin without requiring Git.
 Invalid URLs fail before writing; Git setup failure preserves generated files
 and any partial repository for inspection. After reviewed
@@ -266,7 +261,7 @@ Global flags: `--image`, `--config`, `--docker`, `--executor docker|native`,
 Operation flags: `--name` (module-new), `--module`, `--branch`, `--ref`, `--title`, `--watch`, `--file`,
 `--files`, `--version`, `--ci`, `--provider`, `--template`, `--voxbox-image`, `--stage`. Pipeline logs additionally use `--pipeline`, `--job`,
 `--failed`, `--tail`, `--output`; template-init uses `--name`, `--output`,
-`--launcher-version`, `--origin` and its own provider selection. Documentation uses `--section`.
+`--origin`. Documentation uses `--section`.
 `--host-module` is internal and cannot be supplied by callers. `--ci-project`
 remains GitLab-only compatibility: it selects /ci/puppet-module.yml at the fixed
 v0.6.0 ref, not the current template revision. Prefer a complete versioned --ci.

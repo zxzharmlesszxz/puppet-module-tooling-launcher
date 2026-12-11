@@ -11,7 +11,7 @@ but do not require image/tool version environment variables for normal use.
 | `help`, `docs`, `version`, `manifest`, `completion`, `ai`, `config`          | Only requested subcommand/output arguments                        | None                                                                      |
 | `status`, `diff`, `settings`, `migrate`                                      | None inside the module clone                                      | None                                                                      |
 | `doctor`                                                                     | None inside the module clone; template for the template check     | Template Git helper/override; Forge read pair when using a proxy          |
-| `template-init`                                                              | `--name`, `--output`; dev binary also needs `--launcher-version`  | None; `--origin` is optional and creates no hosted project                |
+| `template-init`                                                              | `--name`, `--output`                                              | None; `--origin` is optional and creates no hosted project                |
 | `module-new`                                                                 | `--name`                                                          | None                                                                      |
 | `module-convert`, `module-build`, `template-test`, `release-checks`          | Module/template directory; current directory by default           | None                                                                      |
 | `voxbox --stage validate`                                                    | None                                                              | None                                                                      |
@@ -53,7 +53,8 @@ publishing token. The read token is supplied through a private preparation confi
 and removed before specs, not passed in worker argv/environment.
 
 Optional selectors: `--provider`, `--ci` and `--template` override `.sync.yml`;
-provider otherwise comes from origin and CI defaults to the selected template.
+provider otherwise comes from origin. When configured, CI defaults to the
+selected template entry for that provider.
 `--branch`, `--ref`, `--title`, `--files`, `--watch`, `--pipeline`, `--job`,
 `--failed`, `--tail`, `--output` and `--section` apply only to commands accepting
 them. They are not a universal checklist. Root `--image`, `--config`, `--docker`,

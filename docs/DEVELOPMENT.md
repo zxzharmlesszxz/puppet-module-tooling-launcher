@@ -9,7 +9,7 @@ internal/templatekit owns template checkout/authentication, schema and policy lo
 CI selection, baseline rendering requests, sync, ownership and general audit.
 internal/fixturekit owns standard Forge installer configuration, private credentials and
 temporary fixture manifests. internal/scaffold owns neutral starter assets and
-provider-specific CI generation.
+exclusive new-directory writes.
 internal/workflow contains only the embedded command catalog. docs contains the
 embedded manuals and assistant guidance; test contains Make target regressions.
 
@@ -57,8 +57,8 @@ Embedded docs are checked against every catalog command/option, including aliase
 Documented pmtool docs --section examples must resolve locally to a unique section.
 Link/anchor checks are separate from content/behavior review. A green launcher test
 suite does not prove team CI or a skipped external template integration passed.
-Generated starter CI must declare every secret forwarded by the engine caller and
-publish a newline-terminated GITHUB_PATH entry; regressions exercise both contracts.
+Regressions verify starter CI stays opt-in, unmanaged module workflows remain
+intact, and generated GitHub callers contain no secret declarations.
 Formatting targets recurse through cmd/internal/docs, including internal/scaffold.
 
 ## Checks
@@ -389,16 +389,14 @@ changelog-only preparation commit separate, with Unreleased notes finalized by
 release-finalize for the selected version.
 
 internal/fixturekit owns standard Forge installer configuration, private credentials and
-temporary fixture manifests. internal/scaffold owns neutral starter assets,
-generated provider validation CI
+temporary fixture manifests. internal/scaffold owns neutral starter assets
 and exclusive new-directory writes. No deployed team template is embedded.
-Tests check provider selection/schema, conflicts/symlinks/traversal, Git-free
+Tests check opt-in CI/schema, conflicts/symlinks/traversal, Git-free
 default generation, Docker/config isolation, real ERB sync/audit and the Ruby fixture
 suite. Origin regressions use actual temporary Git repositories and test unborn
 main, exact remote storage, caller environment/parent isolation and Git failures;
 no real provider, commit or push is involved.
-The generated validation CI intentionally omits publication; do not fake green
-forge-publish or silently adopt team contracts.
+Teams supply their own CI and publication checks.
 
 Host log regressions use local HTTP/TLS fixtures only: both API endpoints,
 credential-free signed redirects, unsafe redirects/status/size/cancellation,

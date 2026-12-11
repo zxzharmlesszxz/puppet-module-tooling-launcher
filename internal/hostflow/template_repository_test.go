@@ -15,7 +15,7 @@ import (
 
 func TestTemplateRepositoryEnablesOnlyHostingCommands(t *testing.T) {
 	root := configuredOriginClone(t, "https://git.example.test/team/pmtool-template-example.git")
-	files, err := scaffold.Files(scaffold.Options{Name: "team", Provider: "gitlab", Version: "v3.1.0", VoxBox: "voxbox:fixture"})
+	files, err := scaffold.Files("team")
 	if err != nil {
 		t.Fatal(err)
 	}

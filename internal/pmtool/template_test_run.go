@@ -76,15 +76,10 @@ func (a *app) templateSuite(cfg config, image, root string, native bool) (caught
 		return err
 	}
 	provider := "gitlab"
-	if _, ok := t.CI[provider]; !ok {
+	if _, hasGitLab := t.CI["gitlab"]; !hasGitLab && t.CI["github"] != nil {
 		provider = "github"
 	}
-	explicit := ""
-	if len(t.CI) == 0 {
-		provider = "gitlab"
-		explicit = "git.example.invalid/fixture/template//ci/module.yml@v1"
-	}
-	e := &templatekit.Engine{Root: fixture, Provider: provider, OriginHost: "git.example.invalid", CI: explicit, Template: t, Context: ctx, Out: a.stdout, Git: git.Run, Render: func(_ context.Context, docs []templatekit.Document) ([][]byte, error) {
+	e := &templatekit.Engine{Root: fixture, Provider: provider, OriginHost: "git.example.invalid", Template: t, Context: ctx, Out: a.stdout, Git: git.Run, Render: func(_ context.Context, docs []templatekit.Document) ([][]byte, error) {
 		return a.renderTemplate(cfg, image, native, docs)
 	}}
 	if err := e.Run(true, false); err != nil {

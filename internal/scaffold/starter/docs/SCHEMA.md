@@ -11,14 +11,15 @@ Schema 1 accepts these top-level fields only:
   `legacy_optional_files`. Group files must exist in defaults and cannot overlap.
 - `contracts`: enabled group names; omitted means all, an empty array means none.
 - `allow_contract_overrides`: Boolean, default false. Prefer team-owned profiles.
-- `ci`: optional provider mapping, `gitlab` and/or `github`, to existing YAML files.
+- `ci`: optional provider mapping to your CI files or a GitLab component. See
+  [Synchronize your CI to modules](../README.md#synchronize-your-ci-to-modules).
 - `audit`: optional metadata, tracked_ignored, coverage, checks, allow_custom_files.
 
 Paths must stay inside the package/module, contain no traversal or symlinks.
 The paths `.sync.yml`, `.sync.lock.json`, `.gitlab-ci.yml` and
 `.github/workflows/puppet-module.yml` are reserved and cannot be managed defaults.
 The module author selects settings in .sync.yml; the engine writes ownership
-inventory and the selected provider caller.
+inventory and a provider caller when CI is selected.
 
 ## ERB and defaults
 
@@ -69,9 +70,9 @@ contracts, allow_contract_overrides and profile_source. Group entries have
 targets, types and legacy_optional_targets. Do not import launcher source files.
 Test both rendering and behavior of additional Puppet/Ruby helpers you introduce.
 
-The built-in smoke test selects GitLab when that entry exists, otherwise GitHub;
-it is not a provider CI matrix. Extend test/run.rb and validate the chosen provider
-in its own CI. Starter self-tests do not qualify additional contracts automatically.
+The smoke test checks the baseline without CI when the manifest leaves it
+unconfigured. With CI configured, it renders one provider caller. Validate the
+chosen provider workflow separately. Starter self-tests do not qualify additional contracts automatically.
 
 The smoke baseline self-check does not execute audit.checks scripts automatically.
 Tests in test/run.rb must exercise custom audit/helper behavior explicitly.
