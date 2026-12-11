@@ -393,7 +393,12 @@ invoking user's UID/GID. Native checks use the job user's ordinary filesystem
 permissions. Docker VoxBox validation uses writable module mounts because
 tools can create reports, caches or build artifacts; fixture dependencies use
 temporary mounts for unit/spec/release-check steps. No worker receives
-provider/template tokens or a Docker socket. Git safe.directory is clone-scoped.
+provider/template tokens or a Docker socket.
+
+The Docker `release-checks` step, including the final step of `check`, passes
+`safe.directory=/repo` to Git for that container only. This lets Rake run
+`git ls-files` against the mounted checkout when its owner differs from the
+container user. Native checks use their existing Git configuration.
 
 Each mutation gets only its required credentials. Remote operations use the
 selected provider's `GITLAB_TOKEN` or `GITHUB_TOKEN`; commit/tag author comes from

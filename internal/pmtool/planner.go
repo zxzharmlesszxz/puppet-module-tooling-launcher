@@ -107,6 +107,10 @@ func (a *app) sequence(o operationOptions) workflowSequence {
 		if containsArgument(args, "unit") || containsArgument(args, "spec") || containsArgument(args, "check") {
 			command = append(command, "--tmpfs", directory+"/spec/fixtures/modules")
 		}
+		if name == "voxbox" && containsArgument(args, "check_changelog") {
+			command = append(command, "--env", "GIT_CONFIG_COUNT=1",
+				"--env", "GIT_CONFIG_KEY_0=safe.directory", "--env", "GIT_CONFIG_VALUE_0="+directory)
+		}
 		if a.getenv("NO_COLOR") != "" {
 			command = append(command, "--env", "NO_COLOR")
 		}

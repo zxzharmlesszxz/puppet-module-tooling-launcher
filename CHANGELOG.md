@@ -8,6 +8,7 @@
 - Update golangci-lint to v2.16.0, govulncheck to v1.11.0 and Trivy to 0.77.0.
 - Document local image selection and custom SDK requirements.
 - Report the embedded Go module version for binaries built with `go install`.
+- Scope Git's `safe.directory` to the mounted repository during Docker release checks.
 
 ## Release 3.3.0
 

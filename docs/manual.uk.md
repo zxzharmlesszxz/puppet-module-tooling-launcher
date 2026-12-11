@@ -255,6 +255,12 @@ VoxBox запускаються pmtool через хостовий Docker. Жо�
 не отримує Docker socket. Токени, credentials шаблону й автор комміту
 надаються лише потрібному кроку; у validator-кроки вони не передаються.
 
+У Docker-кроці `release-checks`, зокрема у фінальному кроці `check`, pmtool
+передає Git параметр `safe.directory=/repo` лише для цього контейнера.
+Так Rake може виконати `git ls-files`, якщо власник змонтованого репозиторію
+відрізняється від користувача контейнера. Native-перевірки використовують
+наявну конфігурацію Git.
+
 ```sh
 pmtool --executor native voxbox --stage validate
 pmtool --executor native voxbox --stage unit

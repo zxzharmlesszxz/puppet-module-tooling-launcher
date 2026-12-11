@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -50,6 +51,52 @@ func TestMigratedValidationSuccessAndSignalSummaries(t *testing.T) {
 		})
 	}
 }
+func TestReleaseChecksTrustOnlyTheDockerModuleMount(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		args      []string
+		steps     int
+		trustRepo bool
+	}{
+		{name: "Docker release-checks", args: []string{"release-checks"}, steps: 1, trustRepo: true},
+		{name: "Docker check", args: []string{"check"}, steps: 4, trustRepo: true},
+		{name: "native release-checks", args: []string{"--executor", "native", "release-checks"}, steps: 1},
+		{name: "native check", args: []string{"--executor", "native", "check"}, steps: 4},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			a, d, out := testApp(t)
+			if code := a.run(tc.args); code != 0 || len(d.plans) != tc.steps {
+				t.Fatalf("exit %d, got %d plans, want %d: %s", code, len(d.plans), tc.steps, out)
+			}
+			for index, plan := range d.plans {
+				var gitConfig []string
+				for key, value := range plan.Environment {
+					if strings.HasPrefix(key, "GIT_CONFIG_") && value != "" {
+						t.Errorf("step %d injected Git configuration into the host environment: %s", index+1, key)
+					}
+				}
+				for position, arg := range plan.Args {
+					if !strings.HasPrefix(arg, "GIT_CONFIG_") {
+						continue
+					}
+					image := slices.Index(plan.Args, voxboxImage)
+					if position == 0 || plan.Args[position-1] != "--env" || image < position {
+						t.Fatalf("step %d passed %q outside Docker's environment flags", index+1, arg)
+					}
+					gitConfig = append(gitConfig, arg)
+				}
+				var want []string
+				if tc.trustRepo && index == tc.steps-1 {
+					want = []string{"GIT_CONFIG_COUNT=1", "GIT_CONFIG_KEY_0=safe.directory", "GIT_CONFIG_VALUE_0=/repo"}
+				}
+				if !slices.Equal(gitConfig, want) {
+					t.Errorf("step %d Git configuration = %q, want %q", index+1, gitConfig, want)
+				}
+			}
+		})
+	}
+}
+
 func TestMigratedLiteralShellQuotingRoundTrip(t *testing.T) {
 	for _, value := range []string{"O'Reilly $(touch SHOULD_NOT_EXIST)", "double \"quotes\" and `command` ; echo $HOME | cat & > file < input", "backslash\\value\ttab\nnewline", "Привіт [REL] * ? ~ ! #", ""} {
 		t.Run(value, func(t *testing.T) {
