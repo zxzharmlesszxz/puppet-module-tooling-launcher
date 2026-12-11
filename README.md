@@ -38,6 +38,10 @@ pmtool check
 ```
 
 The default image is `ghcr.io/voxpupuli/voxbox:10.2.0-openvox8@sha256:59841d10099f3756e8482e7b4b2be5825f804e4c2d48e9119d953dc3e2ee4f98`.
+OpenVox 8 is the default SDK. The launcher integration and team template suites
+also pass with the official VoxBox for OpenVox 9.5.0. See
+[verified SDKs and test commands](docs/DEVELOPMENT.md#openvox-8-and-9-development-tool-compatibility).
+
 The image in `~/.config/puppet-module-tooling/config.json` selects ERB/audit/template-test
 tools only. VoxBox validation and jig commands use --voxbox-image/VOXBOX_IMAGE
 overrides; changing config.image does not replace them. Image and launcher versions

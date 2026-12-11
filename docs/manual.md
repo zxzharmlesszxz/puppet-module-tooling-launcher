@@ -185,6 +185,11 @@ existing configurations but never cause a socket mount.
 
 pmtool selects two images independently for local Docker execution.
 
+OpenVox 8 is the default. The official VoxBox for OpenVox 9.5.0 also passed the
+launcher integration and team template suites. Select the image explicitly to
+run those checks on OpenVox 9. Module compatibility still depends on the
+module's own tests. See [SDK compatibility](DEVELOPMENT.md#openvox-8-and-9-development-tool-compatibility).
+
 | Image                            | Operations                                                | Selection order                         |
 | -------------------------------- | --------------------------------------------------------- | --------------------------------------- |
 | `--image`, config `image`        | ERB rendering, template audit helpers, `template-test`    | CLI → config → compiled default         |
@@ -620,8 +625,8 @@ from silently disappearing from on_supported_os. Use that alongside the selected
 template's executable-spec, pending/skipped-suite and resource-coverage checks.
 Fact availability does not prove tests exercised every configuration; keep real resource
 and parameter assertions under the full on_supported_os matrix.
-Other templates choose their own audit/coverage policy. The default remains pinned
-OpenVox 8; OpenVox 9 requires a separately verified environment lane.
+Other templates choose their own audit and coverage policy. Use the template's
+OS matrix to verify the module with each SDK you target.
 
 ## Upgrading to 2.0
 
@@ -654,8 +659,8 @@ when upgrading. Template contracts and coverage policy remain team-owned.
 The Go module is github.com/zxzharmlesszxz/puppet-module-tooling-launcher/v3.
 The executable remains pmtool, and release downloads use the existing repository
 URL without a Go-major path suffix. Build tools/source installs use Go 1.27.5 and the
-/v3 Go package path for the current major release. The runtime remains the pinned OpenVox 8 VoxBox image; this
-major version does not adopt OpenVox 9 or automatically update bundled jig.
+/v3 Go package path for the current major release. The default SDK remains
+pinned to VoxBox for OpenVox 8.
 
 
 ## Private test fixtures

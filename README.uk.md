@@ -37,6 +37,11 @@ pmtool check
 Конфіг: ~/.config/puppet-module-tooling/config.json. Він містить image і Docker
 executable, без токенів і параметрів модулів. Типовий image:
 ghcr.io/voxpupuli/voxbox:10.2.0-openvox8@sha256:59841d10099f3756e8482e7b4b2be5825f804e4c2d48e9119d953dc3e2ee4f98.
+
+OpenVox 8 є типовим SDK. Інтеграційні тести лаунчера й тести командного шаблону
+також пройшли на офіційному VoxBox з OpenVox 9.5.0. Дивіться
+[перевірені образи й команди](docs/DEVELOPMENT.md#openvox-8-and-9-development-tool-compatibility).
+
 config.image/--image задає середовище ERB/audit/template-test. VoxBox validators
 і команди jig використовують окремі pins: --voxbox-image/VOXBOX_IMAGE.
 Вибір модуля зберігається у .sync.yml:

@@ -272,9 +272,7 @@ Linux arm64 evaluation produced these results:
 Functionally the stock image supplies the helpers' requirements. Findings in an
 upstream image alone do not require maintaining a custom image or block pmtool
 use. That run selected 10.1.0-openvox8 (OpenVox 8.30.0), pinned by digest.
-Keep current launcher defaults on a versioned OpenVox 8 image. OpenVox 9 support is planned
-for a separate future pmtool release with compatibility tests and migration
-documentation. The previous 10.0.0-openvox8
+The previous 10.0.0-openvox8
 release uses OpenVox 8.28.1: all 15 runtime suites and seven template suites passed,
 but its RuboCop reported 11 redundant keyword_init settings and its scan reported
 one CRITICAL and 80 HIGH findings under the same filters. Linux amd64 execution
@@ -283,6 +281,34 @@ performed during this evaluation.
 
 
 ## OpenVox 8 and 9: development-tool compatibility
+
+pmtool v3.4.0 defaults to VoxBox `10.2.0-openvox8` with OpenVox 8.34.0. The full
+release build and launcher checks passed with this default.
+
+The December 11, 2026 run also verified the official VoxBox `10.2.0-openvox9`
+with OpenVox 9.5.0. Launcher `workflow-check` passed real ERB rendering,
+Forge fixture integration, and Ruby lint. Neon template 2.0.5 passed all nine
+suites using the v3.4.0 binary. For Debian 12 and 13, FacterDB used its 5.6.0
+facts when no matching 6.2.0 data was available. The OS matrix checks passed.
+
+From the launcher checkout:
+
+```sh
+voxbox9='ghcr.io/voxpupuli/voxbox:10.2.0-openvox9@sha256:57768882e3c163dc750966c032298fe1445fcac93e08ee82a1ac0bc3ec6b45bd'
+make workflow-check WORKFLOW_IMAGE="$voxbox9"
+```
+
+From a Neon template checkout, select the same image and the built v3.4.0 binary:
+
+```sh
+make test IMAGE="$voxbox9" PMTOOL=/absolute/path/to/pmtool
+```
+
+These runs establish SDK compatibility for launcher tooling and the template's
+test suite. Individual modules and packaged agent or server upgrades require
+their own validation.
+
+### November 2026 local probes
 
 Evaluation on 2026-11-03 compared the same launcher helpers, team template and
 RSpec harness on Linux arm64. Production module code was outside this evaluation.
@@ -320,10 +346,8 @@ The same code passed:
 
 No OpenVox-specific helper or template branch was required. A common pmtool
 codebase and release with separate dependency environments and an 8/9 CI matrix
-fits the observed differences. Keep 8 as the current default and make a future
-9 lane explicit. Do not infer production-module compatibility or full PDK 9
-support from this tooling test. An official VoxBox 9 image will need its own
-qualification once available. No source commits, pushes or releases were made.
+fits the observed differences. At the time this comparison covered local
+development environments and sample catalogue compilation.
 
 
 ### OpenVox 9 on Ruby 4.0: follow-up verification

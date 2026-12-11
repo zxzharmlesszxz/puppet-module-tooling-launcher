@@ -55,11 +55,11 @@ pmtool status
 - Upstream image CVE scans are explicit and advisory: report findings as warnings,
   without blocking module commands or requiring a custom image. Scanner failures
   are errors; do not describe them as clean scans. Keep source/Go security gates
-  strict. Preserve the selected OpenVox 8 image release and digest; OpenVox 9
-  support will be introduced in a separate future pmtool release, with its own
-  compatibility tests and documented migration.
-- The runtime is pinned upstream VoxBox with OpenVox 8; do not restore custom
-  runtime builds/publication. pmtool-checks is a development-only Go/lint image.
+  strict. Use a digest-pinned upstream VoxBox image. OpenVox 8 is the default;
+  OpenVox 9.5.0 is a verified option for launcher integration and team template
+  tests. Validate modules individually before changing their SDK.
+- pmtool-checks is a development-only Go/lint image. Use upstream VoxBox for
+  module tooling.
 - The default Docker executor pins the environment image ID. Plans, settings, checkout, sync and general audit run in Go.
   ERB exchanges JSON with a minimal Ruby worker; template-owned checks use the SDK. Never mount a Docker
   socket into the tool environment; pmtool starts VoxBox directly on the host.

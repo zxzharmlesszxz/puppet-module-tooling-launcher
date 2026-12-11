@@ -91,6 +91,11 @@ Unicode використовуйте автоматичний selection без -
 
 Для локального запуску в Docker pmtool вибирає два образи окремо.
 
+Типове середовище — OpenVox 8. Інтеграційні тести лаунчера й тести командного
+шаблону також пройшли на офіційному VoxBox з OpenVox 9.5.0. Щоб прогнати їх
+на OpenVox 9, виберіть образ явно. Сумісність конкретного модуля перевіряйте
+його тестами. Дивіться [сумісність SDK](DEVELOPMENT.md#openvox-8-and-9-development-tool-compatibility).
+
 | Образ                             | Операції                                                   | Пріоритет вибору                              |
 | --------------------------------- | ---------------------------------------------------------- | --------------------------------------------- |
 | `--image`, поле `image` у конфігу | Рендеринг ERB, перевірки аудиту шаблону, `template-test`   | CLI → конфіг → вбудований дефолт              |
@@ -444,8 +449,8 @@ CI зберігає protected tag, exact-main та release-check gates пере�
 платформа, зокрема Debian 13, тоді зупиняє suite замість тихого пропуску. Це доповнює
 вимоги обраного шаблону до executable specs, pending/skipped suites і resource coverage.
 Наявність фактів не доводить виконання всіх сценаріїв: реальні resource/parameter assertions
-мають використовувати повну on_supported_os матрицю. Типове середовище — OpenVox 8;
-OpenVox 9 потребує окремо перевіреного environment lane.
+мають використовувати повну on_supported_os матрицю. Перевіряйте модуль
+за матрицею шаблону на кожному SDK, який плануєте використовувати.
 
 Validation-крок VoxBox виконує всі три Rake tasks: validate, lint та rubocop.
 Це синтаксис, Puppet lint та Ruby lint; --stage validate не скорочує цей набір.
@@ -464,7 +469,7 @@ Validation виконує validate, lint і rubocop; unit та release checks з
 
 Поточний Go module/import path має суфікс /v3; executable, назва репозиторію, release URL і
 шлях config.json лишаються чинними. Go toolchain — 1.27.5, runtime — закріплений
-VoxBox з OpenVox 8. Це не перехід на OpenVox 9 і не автоматичне оновлення jig.
+VoxBox з OpenVox 8 за замовчуванням.
 Повна [таблиця заміни команд](manual.md#upgrading-to-20).
 
 
