@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## Release 3.4.0
 
 - Generate SHA-pinned GitLab CI component includes from versioned team templates.
 - Generate starter templates with local tests and an opt-in CI example. Leave module CI files in place when no CI is selected.
